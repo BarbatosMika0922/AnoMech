@@ -10,6 +10,7 @@
 ## 新增的打法
 
 - 絕境歐米茄驗證戰
+  - P1 循環程式＋全能之主（Program Loop／Pantokrator）：新場景（完整，另有全能之主起點）＋JP · Lily Doll（塔 1234／線 3412，北 11.5 時起順時針；全能之主南北分組、AC 被火焰壓到時改東西）
   - P2 連攜程式 PT：JP · Lily Doll（日服野良）
   - P3 開場（Transition，コロッサスブロー）：新場景＋JP · Lily Doll（日服野良）
   - P3 Hello, World：新場景＋JP · Lily Doll（日服野良）

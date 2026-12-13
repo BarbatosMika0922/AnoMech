@@ -547,4 +547,42 @@ public static class TopActions
         Timing = new() { ImpactDelay = 0.78f },
         Effects = [Damage(MagicVulns, split: WildCharge(front: 2, min: 8, frontHit: TankBuster))],
     };
+
+    // -- P1 Program Loop / Pantokrator --
+    public static readonly EnemyAction BlasterP1 = Blaster with { ActionId = ActionId.Blaster_7B0A };
+
+    public static readonly EnemyAction FlameThrowerFirst = FlameThrower(ActionId.FlameThrowerFirst);
+    public static readonly EnemyAction FlameThrowerRest = FlameThrower(ActionId.FlameThrowerRest);
+
+    private static EnemyAction FlameThrower(uint actionId) => new(actionId)
+    {
+        Cast = new() { AnimationLock = 1.1f, FaceTarget = false },
+        Timing = new() { ImpactDelay = 0.6f },
+        Effects = [Damage(MagicVulns, Lethal)],
+        DeathExplanation = "a Flame Thrower",
+    };
+
+    // UNVERIFIED: one puddle hurts and leaves a magic vulnerability, a second one kills.
+    public static readonly EnemyAction BallisticImpact = new(ActionId.BallisticImpact)
+    {
+        Cast = new() { AnimationLock = 1.1f, FaceTarget = false },
+        Timing = new() { ImpactDelay = 0.6f },
+        Effects = [Damage(MagicVulns), ApplyMagicVuln(2f)],
+    };
+
+    public static readonly EnemyAction GuidedMissileKyrios = new(ActionId.GuidedMissileKyrios)
+    {
+        Cast = new() { AnimationLock = 1.1f, FaceTarget = false },
+        Timing = new() { ImpactDelay = 0.67f },
+        Effects = [On(OnlyCastTarget, Damage(MagicVulns)), On(ExceptCastTarget, Damage(Lethal))],
+        DeathExplanation = "inside someone else's Guided Missile Kyrios",
+    };
+
+    public static readonly EnemyAction CondensedWaveCannonKyrios = new(ActionId.CondensedWaveCannonKyrios)
+    {
+        Cast = new() { AnimationLock = 1.1f, FaceTarget = false },
+        Timing = new() { ImpactDelay = 0.31f },
+        Effects = [Damage(MagicVulns, split: Stack(3))],
+        DeathExplanation = "the Condensed Wave Cannon Kyrios takes three",
+    };
 }
