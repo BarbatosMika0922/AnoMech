@@ -13,11 +13,22 @@ public sealed class TopP5DeltaMoogleAi : TopP5DeltaAi
     public override string? Group => "CN";
 
     private int SafeSouth => state.SwivelCannonSide.Mul * (int)state.EyeSpawn.Mul;
+
+    // The waymark ring (A-D cardinal, 1-4 intercardinal) on the side each group takes: the short
+    // tethers by B, the long ones by D and its two numbers.
+    private const float Waymark = 13.63f;
+    private const float Number = 9.64f;
+    // 短線內側 either side of B, 短線外側 straight out from them; each pair 5y apart, inside 10.
+    private const float BSide = 2.5f;
+    private const float ShortOuter = 18.5f;
+    // 長線外側 a Lalafell north or south of D before the fists; then beside their number.
+    private const float Lalafell = 1f;
+    private const float BesideNumber = 10.6f;
     private bool OuterFistsSwap => state.FistColors[4] == state.FistColors[6];
 
     protected override IAiMove TetherPrePosition() => AiMove.Create(
-        new(6, -3), new(6, 3), new(10, -7), new(10, 7),
-        new(-4, -6), new(-4, 6), new(-9.5f, -10), new(-9.5f, 10))
+        new(Waymark, -BSide), new(Waymark, BSide), new(ShortOuter, -BSide), new(ShortOuter, BSide),
+        new(-Number, -Number), new(-Number, Number), new(-Waymark, -Lalafell), new(-Waymark, Lalafell))
         .Assignments(state.TetherOrder).ApplyPositions(AdjustEyePosition);
 
     protected override void Swap01(IAiRoles roles)
@@ -31,12 +42,12 @@ public sealed class TopP5DeltaMoogleAi : TopP5DeltaAi
     }
 
     protected override IAiMove FistResolveSlots() => AiMove.Create(
-        new(10, -3), new(10, 3), new(10, -7), new(10, 7),
-        new(-8.5f, -10), new(-8.5f, 10), new(-9.5f, -10), new(-9.5f, 10))
+        new(Waymark, -BSide), new(Waymark, BSide), new(ShortOuter, -BSide), new(ShortOuter, BSide),
+        new(-Number, -Number), new(-Number, Number), new(-BesideNumber, -BesideNumber), new(-BesideNumber, BesideNumber))
         .Assignments(state.TetherOrder).ApplySwaps(Swap01, Swap45).ApplyPositions(AdjustEyePosition);
 
     protected override IAiMove TetherResolveStep() => AiMove.Create(
-        null, null, new(10, -3), new(10, 3), null, null, null, null)
+        null, null, new(Waymark, -BSide), new(Waymark, BSide), null, null, null, null)
         .Assignments(state.TetherOrder).ApplySwaps(Swap01).ApplyPositions(AdjustEyePosition);
 
     protected override IAiMove HyperPulseBaitArms() => AiMove.Create(
@@ -57,12 +68,22 @@ public sealed class TopP5DeltaMoogleAi : TopP5DeltaAi
         null, null, null, null, new(10, -12), new(10, 12), new(-10, -12), new(-10, 12))
         .Assignments(state.TetherOrder).ApplySwaps(Swap45).ApplyPositions(AdjustEyePosition);
 
+    // The two short tethers without a Hello World: one on the safe side's number, one straight
+    // below it on the wall.
     protected override IAiMove SwivelDodge()
     {
         var points = new Vector2?[8];
+        var onTheNumber = true;
         for (var i = 0; i < 4; i++)
-            points[i] = state.TetherOrder[i] == state.FarWorldRole ? new(0, 19 * SafeSouth)
-                : state.TetherOrder[i] == state.NearWorldRole ? new(0, 6 * SafeSouth) : new(9.5f, 17 * SafeSouth);
+        {
+            if (state.TetherOrder[i] == state.FarWorldRole) points[i] = new(0, 19 * SafeSouth);
+            else if (state.TetherOrder[i] == state.NearWorldRole) points[i] = new(0, 6 * SafeSouth);
+            else
+            {
+                points[i] = onTheNumber ? new(Number, Number * SafeSouth) : new(9.5f, 17 * SafeSouth);
+                onTheNumber = false;
+            }
+        }
         for (var i = 4; i < 6; i++)
             points[i] = (i % 2 == 0 ? -1 : 1) == SafeSouth ? new(16, 10 * SafeSouth) : new(-19, SafeSouth);
         points[6] = new(-9.5f, OuterFistsSwap ? 9.5f : -9.5f);
