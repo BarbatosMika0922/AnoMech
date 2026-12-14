@@ -86,11 +86,14 @@ public sealed class TopP5DeltaMoogleAi : TopP5DeltaAi
     // though its first hop lands there; the other is rescued to the wall beyond it, 6y off, where
     // the second hop follows. The near chain thus takes Near World, the inside one and the rescued
     // one; the distant chain Distant World, the west long tether and the east one; nobody twice.
-    private static readonly Vector2 DistantWorldSpot = new(-1.2f, 16.2f);
-    private static readonly Vector2 NearWorldSpot = new(-1f, 4.2f);
-    private static readonly Vector2[] NoWorldSpots = [new(8.8f, 12.5f), new(8.2f, 13.1f)];
-    private static readonly Vector2 LongEast = new(14.1f, 8.5f);
-    private static readonly Vector2 LongWest = new(-17.5f, 0.6f);
+    // Swivel Cannon is a 105° half-cone each side of north or south from the beetle at (-20, 0), so
+    // its edge on the safe side runs from the beetle 15° off east: y = tan 15° (x + 20). The diagram
+    // has Near World and the long pair right on it; they stand 1.3y or more inside.
+    private static readonly Vector2 DistantWorldSpot = new(-1.2f, 17.5f);
+    private static readonly Vector2 NearWorldSpot = new(-1f, 6.5f);
+    private static readonly Vector2[] NoWorldSpots = [new(8.3f, 13.2f), new(7.6f, 13.8f)];
+    private static readonly Vector2 LongEast = new(14.1f, 10.5f);
+    private static readonly Vector2 LongWest = new(-17.5f, 2f);
     private static readonly Vector2 LongInside = new(-10.1f, 7f);
     private static readonly Vector2 LongRescued = new(-14.5f, 11.5f);
 
