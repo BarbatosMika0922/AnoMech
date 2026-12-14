@@ -28,6 +28,9 @@ public sealed class TopP3HelloWorldJpAi : IScenarioAi<TopP3HelloWorldState>
     private const float BreakSpacing = 1f;
     private const float InsideBoss = 2.5f;
     private const float GatherAt = 9.4f;
+    // The far tethers, once they have taken the red rot off the stack and their tether has broken,
+    // carry on round Omega along his hitbox, each its own way, rather than cutting in to the middle.
+    private const float FarSlideAngle = 0.3f;
 
     // /p 基本散開: MT north, D3 D4 on the north intercardinals, H1 H2 west and east, D1 D2 on the
     // south intercardinals, ST south; on the waymark ring.
@@ -46,6 +49,7 @@ public sealed class TopP3HelloWorldJpAi : IScenarioAi<TopP3HelloWorldState>
     private readonly bool[] departuresComplete = new bool[32];
     private readonly float?[] farBrokenAt = new float?[4];
     private readonly float?[] nearBrokenAt = new float?[4];
+    private readonly Vector2?[] farSlides = new Vector2?[8];
 
     private static float Resolve(int round) => TopP3HelloWorldScenario.RoundResolves[round] - 0.18f;
 
@@ -66,6 +70,7 @@ public sealed class TopP3HelloWorldJpAi : IScenarioAi<TopP3HelloWorldState>
         Array.Clear(departuresComplete);
         Array.Clear(farBrokenAt);
         Array.Clear(nearBrokenAt);
+        Array.Clear(farSlides);
         var ai = new AiManager(world);
 
         ai.Move(0.5f, BasicSpread, jitter: 0f);
@@ -224,11 +229,25 @@ public sealed class TopP3HelloWorldJpAi : IScenarioAi<TopP3HelloWorldState>
                 Job.NearTether when nearHasRot && nearMayClose => Normalize(Between(defamation)) * WaymarkRing,
                 Job.NearTether when nearHasRot => CurrentPosition(state.At(pair, actualMember)),
                 Job.NearTether => defamationDone ? PassTarget(round, pair, actualMember, Job.Defamation) : WaitingSpot(round, pair, member),
-                Job.FarTether when farHasRot && !PairHasStatus(round, Job.FarTether, StatusId.HWRemoteTether) => Between(stack) * 0.3f,
+                Job.FarTether when farHasRot && !PairHasStatus(round, Job.FarTether, StatusId.HWRemoteTether)
+                    => FarSlide(round, pair, actualMember),
                 _ => stackDone ? PassTarget(round, pair, actualMember, Job.Stack) : WaitingSpot(round, pair, member),
             };
         });
         return !defamationDone && !stackDone ? RouteToTowers(round, move) : move;
+    }
+
+    // A step further round the red lane, away from the partner.
+    private Vector2 FarSlide(int round, int pair, int member)
+    {
+        var index = round * 2 + member;
+        if (farSlides[index] is { } slide) return slide;
+        var current = CurrentPosition(state.At(pair, member));
+        var partner = CurrentPosition(state.At(pair, 1 - member));
+        var towardPartner = current.X * partner.Y - current.Y * partner.X;
+        var away = towardPartner > 0f ? -1f : 1f;
+        farSlides[index] = Rotate(Normalize(current), away * FarSlideAngle) * RedRouteRadius;
+        return farSlides[index]!.Value;
     }
 
     private bool TowersResolved(int round, Job job)
