@@ -14,8 +14,8 @@ public sealed class TopP5DeltaJpAi : TopP5DeltaAi
 
     // Spots read off Lily Doll's Delta diagrams, turned so the eye is north and the beetle west.
     // Setup: the far (remote) tethers just in front of Omega-M on the beetle's side, as in a clear's
-    // footage: the edge pair (close outer, TetherOrder 2/3) either side of the middle line, the inner
-    // pair (close inner, 0/1) a little further round either side; the near (local) tethers by Final
+    // footage: the edge pair (far outer, TetherOrder 2/3) either side of the middle line, the inner
+    // pair (far inner, 0/1) a little further round either side; the near (local) tethers by Final
     // Omega, one pair on the east numbers' line, the other further out.
     protected override IAiMove TetherPrePosition() => AiMove.Create(
             new(-2.3f, -5.2f), new(-2.3f, 5.2f), new(-4.3f, -1.5f), new(-4.3f, 1.5f),
