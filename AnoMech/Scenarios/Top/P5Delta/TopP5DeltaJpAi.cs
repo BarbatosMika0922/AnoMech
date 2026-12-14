@@ -39,13 +39,14 @@ public sealed class TopP5DeltaJpAi : TopP5DeltaAi
 
     protected override IAiMove FistResolveSlots() => AiMove.Create(
             FarInnerSpot, Mirrored(FarInnerSpot), FarOuterSpot, Mirrored(FarOuterSpot),
-            new(10.8f, -10.7f), new(10.8f, 10.7f), null, null)
+            new(10.8f, -10.7f), new(10.8f, 10.7f), new(11.7f, -10.7f), new(11.7f, 10.7f))
         .Assignments(state.TetherOrder)
         .ApplySwaps(Swap01, Swap45)
         .ApplyPositions(AdjustEyePosition);
 
-    // For the punches the inner far pair joins the outer pair by the beetle's waymark, and the outer
-    // near pair joins the inner one on the east numbers' line.
+    // For the punches the inner far pair joins the outer pair by the beetle's waymark. The outer near
+    // pair has joined the inner one on the east numbers' line as soon as the fists showed, 21y apart
+    // so its tether holds.
     protected override IAiMove TetherResolveStep() => AiMove.Create(
             new(-11f, -3.4f), new(-11f, 3.4f), null, null,
             null, null, new(11.7f, -10.7f), new(11.7f, 10.7f))
