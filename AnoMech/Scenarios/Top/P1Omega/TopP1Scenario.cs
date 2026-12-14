@@ -159,7 +159,8 @@ public abstract class TopP1Scenario(bool fromPantokrator) : IScenario
         for (var k = 0; k < FlamePairs; k++)
         {
             var pair = k;
-            At(FirstFlame + FlameGap * pair, () => Flames(pair));
+            // The next pair starts casting as the last one hits.
+            At(pair == 0 ? FirstFlame : FirstFlame + FlameResolve + FlameGap * (pair - 1), () => Flames(pair));
         }
         for (var w = 0; w < BallisticWaves; w++)
             At(FirstBallistic + BallisticGap * w, Puddles);

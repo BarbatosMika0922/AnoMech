@@ -551,12 +551,15 @@ public static class TopActions
     // -- P1 Program Loop / Pantokrator --
     public static readonly EnemyAction BlasterP1 = Blaster with { ActionId = ActionId.Blaster_7B0A };
 
-    public static readonly EnemyAction FlameThrowerFirst = FlameThrower(ActionId.FlameThrowerFirst);
-    public static readonly EnemyAction FlameThrowerRest = FlameThrower(ActionId.FlameThrowerRest);
+    // Each pair's telegraph only shows once the pair before has gone off, so there's never more than
+    // one pair on the floor: the first bar runs 3.97s from the cast to the hit, the rest 2s, from the
+    // last hit to the next (TopP1Timeline.FlameResolve / FlameGap).
+    public static readonly EnemyAction FlameThrowerFirst = FlameThrower(ActionId.FlameThrowerFirst, 3.97f);
+    public static readonly EnemyAction FlameThrowerRest = FlameThrower(ActionId.FlameThrowerRest, 2.0f);
 
-    private static EnemyAction FlameThrower(uint actionId) => new(actionId)
+    private static EnemyAction FlameThrower(uint actionId, float castToHit) => new(actionId)
     {
-        Cast = new() { AnimationLock = 1.1f, FaceTarget = false },
+        Cast = new() { AnimationLock = 1.1f, FaceTarget = false, CastSecondsOverride = castToHit - CastSpec.ActionEffectOffset },
         Timing = new() { ImpactDelay = 0.6f },
         Effects = [Damage(MagicVulns, Lethal)],
         DeathExplanation = "a Flame Thrower",
