@@ -22,10 +22,16 @@ public sealed class TopP5DeltaJpAi : TopP5DeltaAi
         .Assignments(state.TetherOrder)
         .ApplyPositions(AdjustEyePosition);
 
-    // The fists: the edge pair and the inner near pair swap as their fist colours ask; the inner far
-    // pair stays 14y apart so its tether breaks as it goes live.
+    // The fists: when a pair's fists match, the inner pair of each side swaps (her diagrams: D4/H1 of
+    // the far tethers, D3/H2 of the near), the edge and outer pairs stay. The inner far pair still
+    // ends 14y apart, so its tether breaks as it goes live.
+    protected override void Swap01(IAiRoles s)
+    {
+        if (state.FistColors[0] == state.FistColors[2]) s.ByPosition(2, 3);
+    }
+
     protected override IAiMove FistResolveSlots() => AiMove.Create(
-            new(-16.7f, -3.4f), new(-16.7f, 3.4f), null, null,
+            new(-16.7f, -3.4f), new(-16.7f, 3.4f), new(-11.2f, -7f), new(-11.2f, 7f),
             new(10.8f, -10.7f), new(10.8f, 10.7f), null, null)
         .Assignments(state.TetherOrder)
         .ApplySwaps(Swap01, Swap45)
@@ -37,6 +43,7 @@ public sealed class TopP5DeltaJpAi : TopP5DeltaAi
             null, null, new(-15.8f, -3.6f), new(-15.8f, 3.6f),
             null, null, new(11.7f, -10.7f), new(11.7f, 10.7f))
         .Assignments(state.TetherOrder)
+        .ApplySwaps(Swap01)
         .ApplyPositions(AdjustEyePosition);
 
     // The monitors: the near tethers out by the north and south walls.
