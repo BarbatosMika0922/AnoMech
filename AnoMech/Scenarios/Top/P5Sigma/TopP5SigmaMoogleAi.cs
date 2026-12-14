@@ -73,8 +73,8 @@ public sealed class TopP5SigmaMoogleAi : TopP5SigmaAi
     }
 
     protected override IAiMove HelloWorldPositions() => AiMove.Create(
-        new(13.5f, -14.2f), new(19.8f, 0), new(-13.5f, -14.2f),
-        new(-4, 19), new(4, 19), new(-19.8f, 0), new(0, 10), new(-10, 0))
+        new(13.5f, -14.2f), new(19.5f, 0), new(-13.5f, -14.2f),
+        new(-4, 19), new(4, 19), new(-19.5f, 0), new(0, 10), new(-10, 0))
         .Assignments(markingsOrder.List).ApplyPositions(p => p.MultiplyX(-state.SpinnerRotation.Mul), state.NewNorthB.Apply);
 
     // ---- Knockback and towers ---------------------------------------------------------------------

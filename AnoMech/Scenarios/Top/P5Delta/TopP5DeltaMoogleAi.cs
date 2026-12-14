@@ -20,7 +20,10 @@ public sealed class TopP5DeltaMoogleAi : TopP5DeltaAi
     private const float Number = 9.64f;
     // 短線內側 either side of B, 短線外側 straight out from them; each pair 5y apart, inside 10.
     private const float BSide = 2.5f;
-    private const float ShortOuter = 18.5f;
+    private const float ShortOuter = 17f;
+    // For the fists the short pairs close up inside B, as YS's layout has them: the remote tethers then
+    // stretch past 10y and break before the fists' explosions leave everyone vulnerable.
+    private const float FistPairs = 11f;
     // 長線外側 a Lalafell north or south of D before the fists; then beside their number.
     private const float Lalafell = 1f;
     private const float BesideNumber = 10.6f;
@@ -47,7 +50,7 @@ public sealed class TopP5DeltaMoogleAi : TopP5DeltaAi
         .Assignments(state.TetherOrder).ApplySwaps(Swap01, Swap45).ApplyPositions(AdjustEyePosition);
 
     protected override IAiMove TetherResolveStep() => AiMove.Create(
-        null, null, new(Waymark, -BSide), new(Waymark, BSide), null, null, null, null)
+        new(FistPairs, -3), new(FistPairs, 3), new(FistPairs, -3), new(FistPairs, 3), null, null, null, null)
         .Assignments(state.TetherOrder).ApplySwaps(Swap01).ApplyPositions(AdjustEyePosition);
 
     protected override IAiMove HyperPulseBaitArms() => AiMove.Create(
