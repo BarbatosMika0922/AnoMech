@@ -68,24 +68,24 @@ public sealed class TopP5DeltaStateOverrides
                                                || HelloWorld[r] is HelloWorldOption.Near or HelloWorldOption.Far
                                                || BeyondDefence[r] == true).ToList();
         if (needClose.Count > 0)
-            conflicts.Add($"{SettingsConflicts.Seats(needClose)} asked for a far tether and for a job only a close player can take.");
+            conflicts.Add($"{SettingsConflicts.Seats(needClose)} asked for a close tether and for a job only a far player can take.");
 
         var bdOutside = PerRole.All.Where(r => BeyondDefence[r] == true
                                               && Tether[r] is PlayerTetherAssignment.CloseOuter).ToList();
         if (bdOutside.Count > 0)
-            conflicts.Add($"{SettingsConflicts.Seats(bdOutside)} asked to eat Beyond Defence on a close outer tether, and it is taken close inner.");
+            conflicts.Add($"{SettingsConflicts.Seats(bdOutside)} asked to eat Beyond Defence on a far outer tether, and it is taken far inner.");
 
         var bands = PerRole.All.ToLookup(EffectiveTether);
-        conflicts.AtMost(2, bands[PlayerTetherAssignment.CloseInner].ToList(), "a close inner tether");
-        conflicts.AtMost(2, bands[PlayerTetherAssignment.CloseOuter].ToList(), "a close outer tether");
-        conflicts.AtMost(2, bands[PlayerTetherAssignment.FarInner].ToList(), "a far inner tether");
-        conflicts.AtMost(2, bands[PlayerTetherAssignment.FarOuter].ToList(), "a far outer tether");
+        conflicts.AtMost(2, bands[PlayerTetherAssignment.CloseInner].ToList(), "a far inner tether");
+        conflicts.AtMost(2, bands[PlayerTetherAssignment.CloseOuter].ToList(), "a far outer tether");
+        conflicts.AtMost(2, bands[PlayerTetherAssignment.FarInner].ToList(), "a close inner tether");
+        conflicts.AtMost(2, bands[PlayerTetherAssignment.FarOuter].ToList(), "a close outer tether");
         conflicts.AtMost(4, PerRole.All.Where(r => EffectiveTether(r) is PlayerTetherAssignment.CloseAny
                                                        or PlayerTetherAssignment.CloseInner
-                                                       or PlayerTetherAssignment.CloseOuter).ToList(), "a close tether");
+                                                       or PlayerTetherAssignment.CloseOuter).ToList(), "a far tether");
         conflicts.AtMost(4, PerRole.All.Where(r => EffectiveTether(r) is PlayerTetherAssignment.FarAny
                                                        or PlayerTetherAssignment.FarInner
-                                                       or PlayerTetherAssignment.FarOuter).ToList(), "a far tether");
+                                                       or PlayerTetherAssignment.FarOuter).ToList(), "a close tether");
         return conflicts;
     }
 }

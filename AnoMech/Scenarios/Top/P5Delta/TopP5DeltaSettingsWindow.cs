@@ -134,17 +134,19 @@ public sealed class TopP5DeltaSettingsWindow
         SettingsGrid.PlayerRow("tether:");
         if (ImGui.RadioButton("Auto##tether",        t == null))                             SetTether(null);
         ImGui.SameLine();
-        if (ImGui.RadioButton("Close any##tether",   t == PlayerTetherAssignment.CloseAny))   SetTether(PlayerTetherAssignment.CloseAny);
+        // Remote tethers are 遠線 (far) and local ones 近線 (close), as players call them: far inner is
+        // TetherOrder 0/1 (CloseInner), far outer 2/3 (CloseOuter), close inner 4/5, close outer 6/7.
+        if (ImGui.RadioButton("Far any##tether",     t == PlayerTetherAssignment.CloseAny))   SetTether(PlayerTetherAssignment.CloseAny);
         ImGui.SameLine();
-        if (ImGui.RadioButton("Close inner##tether", t == PlayerTetherAssignment.CloseInner)) SetTether(PlayerTetherAssignment.CloseInner);
+        if (ImGui.RadioButton("Far inner##tether",   t == PlayerTetherAssignment.CloseInner)) SetTether(PlayerTetherAssignment.CloseInner);
         ImGui.SameLine();
-        if (ImGui.RadioButton("Close outer##tether", t == PlayerTetherAssignment.CloseOuter)) SetTether(PlayerTetherAssignment.CloseOuter);
-        // Second row: drop the leading SameLine so the Far options wrap within the cell.
-        if (ImGui.RadioButton("Far any##tether",     t == PlayerTetherAssignment.FarAny))     SetTether(PlayerTetherAssignment.FarAny);
+        if (ImGui.RadioButton("Far outer##tether",   t == PlayerTetherAssignment.CloseOuter)) SetTether(PlayerTetherAssignment.CloseOuter);
+        // Second row: drop the leading SameLine so the close options wrap within the cell.
+        if (ImGui.RadioButton("Close any##tether",   t == PlayerTetherAssignment.FarAny))     SetTether(PlayerTetherAssignment.FarAny);
         ImGui.SameLine();
-        if (ImGui.RadioButton("Far inner##tether",   t == PlayerTetherAssignment.FarInner))   SetTether(PlayerTetherAssignment.FarInner);
+        if (ImGui.RadioButton("Close inner##tether", t == PlayerTetherAssignment.FarInner))   SetTether(PlayerTetherAssignment.FarInner);
         ImGui.SameLine();
-        if (ImGui.RadioButton("Far outer##tether",   t == PlayerTetherAssignment.FarOuter))   SetTether(PlayerTetherAssignment.FarOuter);
+        if (ImGui.RadioButton("Close outer##tether", t == PlayerTetherAssignment.FarOuter))   SetTether(PlayerTetherAssignment.FarOuter);
     }
 
     private void SetTether(PlayerTetherAssignment? value) => Overrides.Tether.Set(editingSeat, value);

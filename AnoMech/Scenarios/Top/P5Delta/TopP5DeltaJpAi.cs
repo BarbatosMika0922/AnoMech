@@ -13,19 +13,26 @@ public sealed class TopP5DeltaJpAi : TopP5DeltaAi
     private float SwivelSafeMul => state.SwivelCannonSide.Mul * state.EyeSpawn.Mul;
 
     // Spots read off Lily Doll's Delta diagrams, turned so the eye is north and the beetle west.
-    // Setup: the far (remote) tethers by the beetle, one pair on its edge either side of the middle,
-    // the other further in by the north-west and south-west numbers; the near (local) tethers by Final
+    // Setup: the far (remote) tethers just in front of Omega-M on the beetle's side, as in a clear's
+    // footage: the edge pair (far outer, TetherOrder 2/3) either side of the middle line, the inner
+    // pair (far inner, 0/1) a little further round either side; the near (local) tethers by Final
     // Omega, one pair on the east numbers' line, the other further out.
     protected override IAiMove TetherPrePosition() => AiMove.Create(
-            new(-16.7f, -3.4f), new(-16.7f, 3.4f), new(-11.2f, -7f), new(-11.2f, 7f),
+            new(-2.3f, -5.2f), new(-2.3f, 5.2f), new(-4.3f, -1.5f), new(-4.3f, 1.5f),
             new(10.8f, -10.7f), new(10.8f, 10.7f), new(15.7f, -10.7f), new(15.7f, 10.7f))
         .Assignments(state.TetherOrder)
         .ApplyPositions(AdjustEyePosition);
 
-    // The fists: the edge pair and the inner near pair swap as their fist colours ask; the inner far
-    // pair stays 14y apart so its tether breaks as it goes live.
+    // The fists: when a pair's fists match, the inner pair of each side swaps (her diagrams: D4/H1 of
+    // the far tethers, D3/H2 of the near), the edge and outer pairs stay. The inner far pair still
+    // ends 14y apart, so its tether breaks as it goes live.
+    protected override void Swap01(IAiRoles s)
+    {
+        if (state.FistColors[0] == state.FistColors[2]) s.ByPosition(0, 1);
+    }
+
     protected override IAiMove FistResolveSlots() => AiMove.Create(
-            new(-16.7f, -3.4f), new(-16.7f, 3.4f), null, null,
+            new(-11.2f, -7f), new(-11.2f, 7f), new(-16.7f, -3.4f), new(-16.7f, 3.4f),
             new(10.8f, -10.7f), new(10.8f, 10.7f), null, null)
         .Assignments(state.TetherOrder)
         .ApplySwaps(Swap01, Swap45)
@@ -34,9 +41,10 @@ public sealed class TopP5DeltaJpAi : TopP5DeltaAi
     // For the punches the inner far pair joins the edge pair on the beetle's edge, and the outer near
     // pair joins the inner one on the east numbers' line.
     protected override IAiMove TetherResolveStep() => AiMove.Create(
-            null, null, new(-15.8f, -3.6f), new(-15.8f, 3.6f),
+            new(-15.8f, -3.6f), new(-15.8f, 3.6f), null, null,
             null, null, new(11.7f, -10.7f), new(11.7f, 10.7f))
         .Assignments(state.TetherOrder)
+        .ApplySwaps(Swap01)
         .ApplyPositions(AdjustEyePosition);
 
     // The monitors: the near tethers out by the north and south walls.
@@ -56,10 +64,10 @@ public sealed class TopP5DeltaJpAi : TopP5DeltaAi
                                                                 .Position2)
                    .ToArray();
         return AiMove.Create(
-            arms[0],
-            arms[1],
             new Vector2(0f, -5f),
             new Vector2(0f, 5f),
+            arms[0],
+            arms[1],
             arms[2],
             arms[3],
             arms[4],
