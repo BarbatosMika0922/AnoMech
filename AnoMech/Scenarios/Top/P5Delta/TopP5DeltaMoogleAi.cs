@@ -18,11 +18,12 @@ public sealed class TopP5DeltaMoogleAi : TopP5DeltaAi
     // tethers by B, the long ones by D and its two numbers.
     private const float Waymark = 13.63f;
     private const float Number = 9.64f;
-    // 短線內側 either side of B, 短線外側 straight out from them; each pair 5y apart, inside 10.
+    // 短線內側 either side of B, 5y apart so their tether holds. 短線外側 out past them and 12y apart,
+    // so their tether breaks the moment it goes live (①→すぐに切れる), as YS's (10, ±7) did.
     private const float BSide = 2.5f;
-    private const float ShortOuter = 17f;
-    // For the fists the short pairs close up inside B, as YS's layout has them: the remote tethers then
-    // stretch past 10y and break before the fists' explosions leave everyone vulnerable.
+    private const float ShortOuter = 16f;
+    private const float ShortOuterSide = 6f;
+    // For the fists the short pairs close up inside B on YS's spots.
     private const float FistPairs = 10f;
     // 長線外側 a Lalafell north or south of D before the fists; for the fists both long pairs take
     // YS's spots by their number.
@@ -30,7 +31,7 @@ public sealed class TopP5DeltaMoogleAi : TopP5DeltaAi
     private bool OuterFistsSwap => state.FistColors[4] == state.FistColors[6];
 
     protected override IAiMove TetherPrePosition() => AiMove.Create(
-        new(Waymark, -BSide), new(Waymark, BSide), new(ShortOuter, -BSide), new(ShortOuter, BSide),
+        new(Waymark, -BSide), new(Waymark, BSide), new(ShortOuter, -ShortOuterSide), new(ShortOuter, ShortOuterSide),
         new(-Number, -Number), new(-Number, Number), new(-Waymark, -Lalafell), new(-Waymark, Lalafell))
         .Assignments(state.TetherOrder).ApplyPositions(AdjustEyePosition);
 
@@ -45,7 +46,7 @@ public sealed class TopP5DeltaMoogleAi : TopP5DeltaAi
     }
 
     protected override IAiMove FistResolveSlots() => AiMove.Create(
-        new(Waymark, -BSide), new(Waymark, BSide), new(ShortOuter, -BSide), new(ShortOuter, BSide),
+        new(Waymark, -BSide), new(Waymark, BSide), new(ShortOuter, -ShortOuterSide), new(ShortOuter, ShortOuterSide),
         new(-8.5f, -10), new(-8.5f, 10), new(-9.5f, -10), new(-9.5f, 10))
         .Assignments(state.TetherOrder).ApplySwaps(Swap01, Swap45).ApplyPositions(AdjustEyePosition);
 
