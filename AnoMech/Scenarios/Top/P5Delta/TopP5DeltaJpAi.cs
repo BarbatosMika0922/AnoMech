@@ -13,11 +13,12 @@ public sealed class TopP5DeltaJpAi : TopP5DeltaAi
     private float SwivelSafeMul => state.SwivelCannonSide.Mul * state.EyeSpawn.Mul;
 
     // Spots read off Lily Doll's Delta diagrams, turned so the eye is north and the beetle west.
-    // Setup: the far (remote) tethers by the beetle, one pair on its edge either side of the middle,
-    // the other further in by the north-west and south-west numbers; the near (local) tethers by Final
-    // Omega, one pair on the east numbers' line, the other further out.
+    // Setup: the far (remote) tethers just in front of Omega-M on the beetle's side, as in a clear's
+    // footage: the edge pair either side of the middle line, the inner pair a little further round
+    // either side; the near (local) tethers by Final Omega, one pair on the east numbers' line, the
+    // other further out.
     protected override IAiMove TetherPrePosition() => AiMove.Create(
-            new(-16.7f, -3.4f), new(-16.7f, 3.4f), new(-11.2f, -7f), new(-11.2f, 7f),
+            new(-4.3f, -1.5f), new(-4.3f, 1.5f), new(-2.3f, -5.2f), new(-2.3f, 5.2f),
             new(10.8f, -10.7f), new(10.8f, 10.7f), new(15.7f, -10.7f), new(15.7f, 10.7f))
         .Assignments(state.TetherOrder)
         .ApplyPositions(AdjustEyePosition);
