@@ -40,14 +40,22 @@ public sealed class TopP3MonitorsJpAi(bool hFirst) : IScenarioAi<TopP3MonitorsSt
 
     private static readonly Vector2[] NormalSlots = [new(-1f, -16f), new(3f, 0f), new(13f, 0f), new(-2f, 11f), new(-2f, 19f)];
 
-    private const float MoveAt = TopP3MonitorsScenario.MonitorsHandedOut + 0.25f;
+    // The queue before the monitors: priority order from waymark 4 (north-west, first) down to
+    // waymark 3 (south-west, last), Lily Doll's waymarks 12y out.
+    private static readonly Vector2 Waymark4 = new(-8.485f, -8.485f);
+    private static readonly Vector2 Waymark3 = new(-8.485f, 8.485f);
+
+    // The bots hold the queue a while after the monitors come out, so a player practising has to
+    // read their own screen rather than follow where the bots go; the farthest spot is about 21y
+    // off, 3.3s at a run, so they still settle with about 3s to spare before the circles.
+    private const float MoveAt = TopP3MonitorsScenario.MonitorsHandedOut + 3.5f;
 
     public void Run(TopP3MonitorsState state, SimWorld world)
     {
         var ai = new AiManager(world);
         var priority = hFirst ? Htdh : Tdh;
 
-        ai.Move(0.5f, () => AiMove.Create(priority.Select((_, i) => (Vector2?)new Vector2((i - 3.5f) * 1.2f, 4f)).ToArray())
+        ai.Move(0.5f, () => AiMove.Create(priority.Select((_, i) => (Vector2?)Vector2.Lerp(Waymark4, Waymark3, i / 7f)).ToArray())
             .Assignments(priority));
 
         var mirror = state.BossRight ? 1f : -1f;
