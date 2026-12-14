@@ -73,11 +73,11 @@ public sealed class TopP5DeltaStateOverrides
         var bdOutside = PerRole.All.Where(r => BeyondDefence[r] == true
                                               && Tether[r] is PlayerTetherAssignment.CloseOuter).ToList();
         if (bdOutside.Count > 0)
-            conflicts.Add($"{SettingsConflicts.Seats(bdOutside)} asked to eat Beyond Defence on a far inner tether, and it is taken far outer.");
+            conflicts.Add($"{SettingsConflicts.Seats(bdOutside)} asked to eat Beyond Defence on a far outer tether, and it is taken far inner.");
 
         var bands = PerRole.All.ToLookup(EffectiveTether);
-        conflicts.AtMost(2, bands[PlayerTetherAssignment.CloseInner].ToList(), "a far outer tether");
-        conflicts.AtMost(2, bands[PlayerTetherAssignment.CloseOuter].ToList(), "a far inner tether");
+        conflicts.AtMost(2, bands[PlayerTetherAssignment.CloseInner].ToList(), "a far inner tether");
+        conflicts.AtMost(2, bands[PlayerTetherAssignment.CloseOuter].ToList(), "a far outer tether");
         conflicts.AtMost(2, bands[PlayerTetherAssignment.FarInner].ToList(), "a close inner tether");
         conflicts.AtMost(2, bands[PlayerTetherAssignment.FarOuter].ToList(), "a close outer tether");
         conflicts.AtMost(4, PerRole.All.Where(r => EffectiveTether(r) is PlayerTetherAssignment.CloseAny
