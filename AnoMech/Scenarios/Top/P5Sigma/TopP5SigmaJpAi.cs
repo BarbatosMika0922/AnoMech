@@ -30,18 +30,64 @@ public sealed class TopP5SigmaJpAi : TopP5SigmaAi
     public override string Name => "JP · Lily Doll (22.5°)";
     public override string? Group => "JP";
 
+    // Lily Doll's macro:
+    //   [オメガM] ｜　②無　❶左　　①無
+    //   　〇　〇　｜
+    //   　×　×　｜　❷左　　　　　❷右
+    //   　△　△　｜
+    //   　□　□　｜　①　　❶右　　②
+    //   ※Mに近い順で2人ﾏｰｶｰﾍﾟｱ：❶❷/無職ﾍﾟｱ：①②
+    // Two files in front of Omega-M, ○ × △ □ from her outwards, each pair H1 MT ST D1 D2 D3 D4 H2
+    // left to right. Counting rows from Omega-M, the first two pairs both marked are ❶❷ and the two
+    // with an unmarked member ①②; then the spread above, with Omega-M north. Mid glitch stands just
+    // inside the waymarks, far glitch on from there out to the wall.
+    private static readonly PartyRole[] Priority =
+    [
+        PartyRole.RegenHealer, PartyRole.MainTank, PartyRole.OffTank, PartyRole.MeleeDpsA,
+        PartyRole.MeleeDpsB, PartyRole.PhysRangedDps, PartyRole.CasterDps, PartyRole.ShieldHealer,
+    ];
+
+    // The Order pair each symbol is (LockonId.Playstation: × □ ○ △), rows ○ × △ □.
+    private static readonly int[] RowPairs = [2, 0, 3, 1];
+
+    protected override float WaveCannonMoveAt => 22.3f;
+    protected override float WaveCannonRadius => 11f;
+    protected override float FarWaveCannonRadius => 18.5f;
+
+    private static int PriorityIndex(PartyRole role) => Array.IndexOf(Priority, role);
+
+    // A pair left to right.
+    private PartyRole[] Pair(int orderPair) => state.Order.List.Skip(orderPair * 2).Take(2).OrderBy(PriorityIndex).ToArray();
+
+    private bool HasUnmarked(int orderPair) => state.FirstMissing / 2 == orderPair || state.SecondMissing / 2 == orderPair;
+
+    private PartyRole Unmarked(int orderPair)
+        => state.Order.List[state.FirstMissing / 2 == orderPair ? state.FirstMissing : state.SecondMissing];
+
+    protected override IAiMove Lineup() => AiMove.Create(
+            new(-2, -18), new(2, -18),
+            new(-2, -15), new(2, -15),
+            new(-2, -13), new(2, -13),
+            new(-2, -11), new(2, -11))
+        .Assignments(RowPairs.SelectMany(Pair).ToArray())
+        .ApplyPositions(state.NewNorthA.Apply);
+
     protected override IReadOnlyList<PartyRole> WaveCannonAssignments()
     {
+        var marked = RowPairs.Where(p => !HasUnmarked(p)).Select(Pair).ToArray();     // ❶ ❷
+        var half = RowPairs.Where(HasUnmarked).ToArray();                              // ① ②
+        var halfUnmarked = half.Select(Unmarked).ToArray();
+        var halfMarked = half.Select(p => Pair(p).Single(r => r != Unmarked(p))).ToArray();
         return
         [
-            state.FullPair(0).left,
-            state.HalfPair(0).baiting,
-            state.FullPair(1).right,
-            state.HalfPair(1).marked,
-            state.FullPair(0).right,
-            state.HalfPair(0).marked,
-            state.FullPair(1).left,
-            state.HalfPair(1).baiting,
+            marked[0][0],     // N   ❶左
+            halfUnmarked[0],  // NE  ①無
+            marked[1][1],     // E   ❷右
+            halfMarked[1],    // SE  ②
+            marked[0][1],     // S   ❶右
+            halfMarked[0],    // SW  ①
+            marked[1][0],     // W   ❷左
+            halfUnmarked[1],  // NW  ②無
         ];
     }
 

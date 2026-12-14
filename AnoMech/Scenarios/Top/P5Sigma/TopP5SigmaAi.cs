@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using AnoMech.Core;
@@ -79,17 +80,23 @@ public class TopP5SigmaAi : IScenarioAi<TopP5SigmaState>
         .ApplyPositions(state.NewNorthA.Apply);
     }
 
+    // How far out the wave cannon spread stands for a mid glitch, and for a far one.
+    protected virtual float WaveCannonRadius => 12.5f;
+    protected virtual float FarWaveCannonRadius => 18.75f;
+
     private IAiMove WaveCannonSpread()
     {
+        var r = WaveCannonRadius;
+        var d = r / MathF.Sqrt(2f);
         return AiMove.Create(
-            new(0f, -12.5f),  // N
-            new(8.8f, -8.8f), // NE
-            new(12.5f, 0f),   // E
-            new(8.8f, 8.8f),  // SE
-            new(0f, 12.5f),   // S
-            new(-8.8f, 8.8f), // SW
-            new(-12.5f, 0f),  // W
-            new(-8.8f, -8.8f) // NW
+            new(0f, -r),  // N
+            new(d, -d),   // NE
+            new(r, 0f),   // E
+            new(d, d),    // SE
+            new(0f, r),   // S
+            new(-d, d),   // SW
+            new(-r, 0f),  // W
+            new(-d, -d)   // NW
         )
         .Assignments(WaveCannonAssignments())
         .ApplyPositions(FarGlitchWaveCannonAdjustment, state.NewNorthA.Apply);
@@ -259,7 +266,7 @@ public class TopP5SigmaAi : IScenarioAi<TopP5SigmaState>
     {
         if (state.GlitchType == GlitchType.Far)
         {
-            move.Multiply(1.5f); // goes to wall
+            move.Multiply(FarWaveCannonRadius / WaveCannonRadius); // goes to wall
         }
     }
 
