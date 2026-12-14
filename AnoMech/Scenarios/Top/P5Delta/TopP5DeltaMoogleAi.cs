@@ -78,30 +78,42 @@ public sealed class TopP5DeltaMoogleAi : TopP5DeltaAi
         null, null, null, null, new(10, -12), new(10, 12), new(-10, -12), new(-10, 12))
         .Assignments(state.TetherOrder).ApplySwaps(Swap45).ApplyPositions(AdjustEyePosition);
 
-    // The two short tethers without a Hello World: one on the safe side's number, one straight
-    // below it on the wall. The one on the number stands on its outer edge: on the number itself it
-    // is all but as close to Hello, Near World (0, 6) as the rescued long tether (-9.5, 3.5), and when
-    // the near chain picks it instead, its second hop lands on the long tether at (16, 10), whom the
-    // distant chain's last hop then kills.
-    private const float SwivelNumber = 10.6f;
+    // Swivel Cannon, as the moogle guide's diagram has it once the side shows (all south of Omega
+    // when the south is safe): Distant World well south, Near World just south of Omega, the two
+    // short tethers without a Hello World together south-east under the number, the long pair on
+    // Omega's line out west by the beetle and out east. Of the other long pair the safe side's one
+    // stands inside the south-west number on the beetle's side, out of Near World's big circle
+    // though its first hop lands there; the other is rescued to the wall beyond it, 6y off, where
+    // the second hop follows. The near chain thus takes Near World, the inside one and the rescued
+    // one; the distant chain Distant World, the west long tether and the east one; nobody twice.
+    private static readonly Vector2 DistantWorldSpot = new(-1.2f, 16.2f);
+    private static readonly Vector2 NearWorldSpot = new(-1f, 4.2f);
+    private static readonly Vector2[] NoWorldSpots = [new(8.8f, 12.5f), new(8.2f, 13.1f)];
+    private static readonly Vector2 LongEast = new(14.1f, 8.5f);
+    private static readonly Vector2 LongWest = new(-17.5f, 0.6f);
+    private static readonly Vector2 LongInside = new(-10.1f, 7f);
+    private static readonly Vector2 LongRescued = new(-14.5f, 11.5f);
+
+    private static Vector2 OnSafeSide(Vector2 p, int safeSouth) => new(p.X, p.Y * safeSouth);
+
     protected override IAiMove SwivelDodge()
     {
         var points = new Vector2?[8];
-        var onTheNumber = true;
+        var noWorld = 0;
         for (var i = 0; i < 4; i++)
         {
-            if (state.TetherOrder[i] == state.FarWorldRole) points[i] = new(0, 19 * SafeSouth);
-            else if (state.TetherOrder[i] == state.NearWorldRole) points[i] = new(0, 6 * SafeSouth);
-            else
-            {
-                points[i] = onTheNumber ? new(SwivelNumber, SwivelNumber * SafeSouth) : new(9.5f, 17 * SafeSouth);
-                onTheNumber = false;
-            }
+            var role = state.TetherOrder[i];
+            points[i] = OnSafeSide(role == state.FarWorldRole ? DistantWorldSpot
+                : role == state.NearWorldRole ? NearWorldSpot : NoWorldSpots[noWorld++], SafeSouth);
         }
         for (var i = 4; i < 6; i++)
-            points[i] = (i % 2 == 0 ? -1 : 1) == SafeSouth ? new(16, 10 * SafeSouth) : new(-19, SafeSouth);
-        points[6] = new(-9.5f, OuterFistsSwap ? 9.5f : -9.5f);
-        points[7] = new(-9.5f, OuterFistsSwap ? -9.5f : 9.5f);
+            points[i] = OnSafeSide((i % 2 == 0 ? -1 : 1) == SafeSouth ? LongEast : LongWest, SafeSouth);
+        // The unsafe side's one waits where it is until the rescue.
+        for (var i = 6; i < 8; i++)
+        {
+            var north = (i == 6) ^ OuterFistsSwap ? -1 : 1;
+            points[i] = north == SafeSouth ? OnSafeSide(LongInside, SafeSouth) : new(-9.5f, 9.5f * north);
+        }
         return AiMove.Create(points).Assignments(state.TetherOrder).ApplyPositions(AdjustEyePosition);
     }
 
@@ -141,7 +153,7 @@ public sealed class TopP5DeltaMoogleAi : TopP5DeltaAi
     }
 
     protected override IAiMove RescueUnsafe() => AiMove.Single(
-        state.TetherOrder[(SafeSouth > 0) ^ OuterFistsSwap ? 6 : 7], new(-9.5f, 3.5f * SafeSouth))
+        state.TetherOrder[(SafeSouth > 0) ^ OuterFistsSwap ? 6 : 7], OnSafeSide(LongRescued, SafeSouth))
         .ApplyPositions(AdjustEyePosition);
 
     protected override IAiMove ReturnToMiddle()
