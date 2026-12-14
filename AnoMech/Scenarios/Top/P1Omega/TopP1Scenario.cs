@@ -81,7 +81,7 @@ public abstract class TopP1Scenario(bool fromPantokrator) : IScenario
 
     private void ProgramLoop()
     {
-        At(ProgramLoopCast, () => omega?.Cast(ActionId.ProgramLoop));
+        At(ProgramLoopCast, () => omega?.Cast(ActionId.ProgramLoopP1));
         At(LoopNumbers, () => GiveNumbers(state.LoopNumbers, 60f));
         At(FirstTethers, HandOutTethers);
         At(BlasterCast, () => omega?.Cast(ActionId.BlasterP1));
