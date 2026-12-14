@@ -97,8 +97,7 @@ public sealed class TeaP4FateAlphaScenario : IScenario
 
         // The present.
         world.Events.Add(CalibrationEnds, PerfectAlexanderLeaves);
-        // BossMod Reborn: untargetable 3s after the cast, back 5.1s after the last Sacrament.
-        world.Events.Add(CalibrationEnds + 3.0f, () => perfectAlexander?.SetTargetable(false));
+        // BossMod Reborn: back 5.1s after the last Sacrament.
         world.Events.Add(FirstOrdained, () => Ordained(state.FirstMotion));
         world.Events.Add(Plaints, Plaint);
         world.Events.Add(Plaints + 0.4f, SharedSentence);
@@ -188,10 +187,12 @@ public sealed class TeaP4FateAlphaScenario : IScenario
         }
     }
 
-    // UNVERIFIED: the warp's look; he goes as Fate Calibration α ends.
+    // He goes as Fate Calibration α ends, the way Alexander Prime leaves in P3.
     private void PerfectAlexanderLeaves()
     {
         if (perfectAlexander is not { } boss) return;
+        boss.KeepFacing(null);
+        boss.SetTargetable(false);
         boss.PlayActionTimeline(ActionTimelineId.WarpStart);
     }
 
