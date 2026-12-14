@@ -101,7 +101,7 @@ public sealed class TopP5DeltaJpAi : TopP5DeltaAi
             new(9.2f, 17f)
         )
         .Assignments(state.TetherOrder)
-        .ApplySwaps(HelloWorldSeats, Swap45, EyeSideInnerNearToFinalOmega, SafeOuterNearStays)
+        .ApplySwaps(HelloWorldSeats, Swap45, DangerInnerNearToBeetle, SafeOuterNearStays)
         .ApplyPositions(SwivelSafeSide, AdjustEyePosition);
     }
 
@@ -125,7 +125,7 @@ public sealed class TopP5DeltaJpAi : TopP5DeltaAi
             null
         )
         .Assignments(state.TetherOrder)
-        .ApplySwaps(HelloWorldSeats, Swap45, EyeSideInnerNearToFinalOmega, SafeOuterNearStays)
+        .ApplySwaps(HelloWorldSeats, Swap45, DangerInnerNearToBeetle, SafeOuterNearStays)
         .ApplyPositions(SwivelSafeSide, AdjustEyePosition);
     }
 
@@ -142,7 +142,7 @@ public sealed class TopP5DeltaJpAi : TopP5DeltaAi
             new(0.7f, 7.3f)
         )
         .Assignments(state.TetherOrder)
-        .ApplySwaps(HelloWorldSeats, Swap45, EyeSideInnerNearToFinalOmega, SafeOuterNearStays)
+        .ApplySwaps(HelloWorldSeats, Swap45, DangerInnerNearToBeetle, SafeOuterNearStays)
         .ApplyPositions(SwivelSafeSide, AdjustEyePosition);
     }
 
@@ -155,7 +155,7 @@ public sealed class TopP5DeltaJpAi : TopP5DeltaAi
             null, null
         )
         .Assignments(state.TetherOrder)
-        .ApplySwaps(HelloWorldSeats, Swap45, EyeSideInnerNearToFinalOmega, SafeOuterNearStays)
+        .ApplySwaps(HelloWorldSeats, Swap45, DangerInnerNearToBeetle, SafeOuterNearStays)
         .ApplyPositions(SwivelSafeSide, AdjustEyePosition);
     }
 
@@ -165,9 +165,12 @@ public sealed class TopP5DeltaJpAi : TopP5DeltaAi
         s.ByRole(state.FarWorldTetherIndex == 1 ? state.TetherOrder[0] : state.TetherOrder[1], state.NearWorldRole);
     }
 
-    private void EyeSideInnerNearToFinalOmega(IAiRoles s)
+    // Of the inner near pair, the one Swivel Cannon's side leaves in danger (it waited on that side
+    // for the monitors, slot 4 north, slot 5 south) runs to the beetle's feet, the safe one away from
+    // the beetle towards Final Omega: slot 4 of the dodge is the far spot, slot 5 the beetle's feet.
+    private void DangerInnerNearToBeetle(IAiRoles s)
     {
-        if (state.EyeSpawn.Mul < 0)
+        if (SwivelSafeMul > 0)
             s.ByPosition(4, 5);
     }
 
