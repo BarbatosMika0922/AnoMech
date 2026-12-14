@@ -14,29 +14,28 @@ public sealed class TopP5DeltaMoogleAi : TopP5DeltaAi
 
     private int SafeSouth => state.SwivelCannonSide.Mul * (int)state.EyeSpawn.Mul;
 
-    // The waymark ring (A-D cardinal, 1-4 intercardinal) on the side each group takes: the short
-    // tethers by B, the long ones by D and its two numbers.
-    private const float Waymark = 13.63f;
+    // The waymark ring's numbers (1-4 intercardinal), by which the long tethers stand.
     private const float Number = 9.64f;
-    // For the fists 短線內側 go either side of B, 5y apart so their tether holds, and 短線外側 out past
-    // them, 12y apart, so their tether breaks the moment it goes live (①→すぐに切れる), as YS's (10, ±7) did.
-    private const float BSide = 2.5f;
-    private const float ShortOuter = 16f;
-    private const float ShortOuterSide = 6f;
-    // The setup (德尔塔运动会), with the eye at 12 o'clock: the near (local) tethers at 9 o'clock, either
-    // side of the two numbers and a little outside them; the far (remote) tethers at 3 o'clock, the
-    // outer pair just above and below B, the inner pair on the inside of the two numbers.
+    // The short (remote) tethers, from the moogle guide's diagrams with the eye at 12 o'clock: at 3
+    // o'clock, the outer pair (TetherOrder 2/3, "close outer") out by the wall either side of the
+    // middle, the inner pair (0/1, "close inner") in by the east numbers. Once the fists show, the
+    // outer pair steps in level with the inner one, all four in a north-south line: the outer pair
+    // 4.6y apart so its tether holds, the inner pair 12.4y apart so its tether breaks the moment it
+    // goes live (①→すぐに切れる).
+    private static readonly Vector2 ShortOuterSetup = new(12.2f, 2.4f);
+    private static readonly Vector2 ShortInnerSetup = new(8.3f, 6.3f);
+    private static readonly Vector2 ShortOuterFists = new(7.6f, 2.3f);
+    private static readonly Vector2 ShortInnerFists = new(7.7f, 6.2f);
+    // The long (local) tethers at 9 o'clock, either side of the two numbers and a little outside them.
     private const float NumberFlank = 3.2f;
     private const float NumberOutside = 0.8f;
-    private const float BFlank = 3f;
-    private const float NumberInside = 7.3f;
     // For the fists the short pairs close up inside B on YS's spots.
     private const float FistPairs = 10f;
     // For the fists both long pairs take YS's spots by their number.
     private bool OuterFistsSwap => state.FistColors[4] == state.FistColors[6];
 
     protected override IAiMove TetherPrePosition() => AiMove.Create(
-        new(Waymark, -BFlank), new(Waymark, BFlank), new(Number, -NumberInside), new(Number, NumberInside),
+        ShortInnerSetup * new Vector2(1, -1), ShortInnerSetup, ShortOuterSetup * new Vector2(1, -1), ShortOuterSetup,
         new(-Number + NumberFlank, -Number - NumberOutside), new(-Number + NumberFlank, Number + NumberOutside),
         new(-Number - NumberFlank, -Number - NumberOutside), new(-Number - NumberFlank, Number + NumberOutside))
         .Assignments(state.TetherOrder).ApplyPositions(AdjustEyePosition);
@@ -52,7 +51,7 @@ public sealed class TopP5DeltaMoogleAi : TopP5DeltaAi
     }
 
     protected override IAiMove FistResolveSlots() => AiMove.Create(
-        new(Waymark, -BSide), new(Waymark, BSide), new(ShortOuter, -ShortOuterSide), new(ShortOuter, ShortOuterSide),
+        ShortInnerFists * new Vector2(1, -1), ShortInnerFists, ShortOuterFists * new Vector2(1, -1), ShortOuterFists,
         new(-8.5f, -10), new(-8.5f, 10), new(-9.5f, -10), new(-9.5f, 10))
         .Assignments(state.TetherOrder).ApplySwaps(Swap01, Swap45).ApplyPositions(AdjustEyePosition);
 
