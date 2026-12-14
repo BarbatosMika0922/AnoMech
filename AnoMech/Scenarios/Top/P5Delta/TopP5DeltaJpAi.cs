@@ -12,6 +12,41 @@ public sealed class TopP5DeltaJpAi : TopP5DeltaAi
 
     private float SwivelSafeMul => state.SwivelCannonSide.Mul * state.EyeSpawn.Mul;
 
+    // Spots read off Lily Doll's Delta diagrams, turned so the eye is north and the beetle west.
+    // Setup: the far (remote) tethers by the beetle, one pair on its edge either side of the middle,
+    // the other further in by the north-west and south-west numbers; the near (local) tethers by Final
+    // Omega, one pair on the east numbers' line, the other further out.
+    protected override IAiMove TetherPrePosition() => AiMove.Create(
+            new(-16.7f, -3.4f), new(-16.7f, 3.4f), new(-11.2f, -7f), new(-11.2f, 7f),
+            new(10.8f, -10.7f), new(10.8f, 10.7f), new(15.7f, -10.7f), new(15.7f, 10.7f))
+        .Assignments(state.TetherOrder)
+        .ApplyPositions(AdjustEyePosition);
+
+    // The fists: the edge pair and the inner near pair swap as their fist colours ask; the inner far
+    // pair stays 14y apart so its tether breaks as it goes live.
+    protected override IAiMove FistResolveSlots() => AiMove.Create(
+            new(-16.7f, -3.4f), new(-16.7f, 3.4f), null, null,
+            new(10.8f, -10.7f), new(10.8f, 10.7f), null, null)
+        .Assignments(state.TetherOrder)
+        .ApplySwaps(Swap01, Swap45)
+        .ApplyPositions(AdjustEyePosition);
+
+    // For the punches the inner far pair joins the edge pair on the beetle's edge, and the outer near
+    // pair joins the inner one on the east numbers' line.
+    protected override IAiMove TetherResolveStep() => AiMove.Create(
+            null, null, new(-15.8f, -3.6f), new(-15.8f, 3.6f),
+            null, null, new(11.7f, -10.7f), new(11.7f, 10.7f))
+        .Assignments(state.TetherOrder)
+        .ApplyPositions(AdjustEyePosition);
+
+    // The monitors: the near tethers out by the north and south walls.
+    protected override IAiMove MonitorPositions() => AiMove.Create(
+            null, null, null, null,
+            new(-4.8f, -17.9f), new(-4.8f, 17.9f), new(8.6f, -16.6f), new(8.6f, 16.6f))
+        .Assignments(state.TetherOrder)
+        .ApplySwaps(Swap45)
+        .ApplyPositions(AdjustEyePosition);
+
     protected override IAiMove HyperPulseBaitArms()
     {
         var arms = ArmUnitPlacements
@@ -37,15 +72,19 @@ public sealed class TopP5DeltaJpAi : TopP5DeltaAi
 
     protected override IAiMove SwivelDodge()
     {
+        // Lily Doll's Swivel Cannon diagram, south safe. Hello World hops: near (-1.6, 6.5) ->
+        // (-4.5, 15.5) -> (0.8, 19); distant (-15.6, 11.6) -> (15.1, 11.2) -> (-18.7, 1.3).
+        // The first Near World hit is a big circle (it took a player 7.7y off), so the next one in
+        // the chain stands 9.5y off; each jump's smaller circle keeps 6y or more clear.
         return AiMove.Create(
-            new(-14.6f, 12.2f),
-            new(0f, 7f),
-            new(1.7f, 19f),
-            new(-3.2f, 15.5f),
-            new(16f, 10.5f),
-            new(-19f, 1f),
+            new(-15.6f, 11.6f),
+            new(-1.6f, 6.5f),
+            new(0.8f, 19f),
+            new(-4.5f, 15.5f),
+            new(15.1f, 11.2f),
+            new(-18.7f, 1.3f),
             new(10f, -1f),
-            new(9f, 15.6f)
+            new(9.2f, 17f)
         )
         .Assignments(state.TetherOrder)
         .ApplySwaps(HelloWorldSeats, Swap45, EyeSideInnerNearToFinalOmega, SafeOuterNearStays)
@@ -68,7 +107,7 @@ public sealed class TopP5DeltaJpAi : TopP5DeltaAi
     {
         return AiMove.Create(
             null, null, null, null, null, null,
-            new(9.2f, 15.2f),
+            new(7f, 17f),
             null
         )
         .Assignments(state.TetherOrder)
