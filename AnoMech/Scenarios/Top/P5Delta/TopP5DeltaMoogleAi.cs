@@ -65,12 +65,18 @@ public sealed class TopP5DeltaMoogleAi : TopP5DeltaAi
             .Prepend(new Vector2(0, 6)).Prepend(new Vector2(0, -6)).Cast<Vector2?>().ToArray())
         .Assignments(state.TetherOrder).ApplySwaps(Swap01, Swap45).ApplyPositions(AdjustEyePosition);
 
-    // As the standard dodge, with the last two mirrored across.
+    // As the standard dodge, with the last two mirrored across, and the inner close (local) pair, done
+    // with the north and south arms, on the letter waymarks at 3 and 9 o'clock with the beetle at 12
+    // (the waymark ring's north and south).
+    private const float WaymarkRing = 13.63f;
+
     protected override IAiMove HyperPulseDodge()
     {
         var move = base.HyperPulseDodge();
         return AiMove.Create(Enumerable.Range(0, 8).Select(i =>
-            state.TetherOrder.Skip(6).Contains((PartyRole)i) ? move[i] * new Vector2(-1, 1) : move[i]).ToArray()).NaturalOrder();
+            (PartyRole)i == state.TetherOrder[4] ? new Vector2(0, -WaymarkRing)
+            : (PartyRole)i == state.TetherOrder[5] ? new Vector2(0, WaymarkRing)
+            : state.TetherOrder.Skip(6).Contains((PartyRole)i) ? move[i] * new Vector2(-1, 1) : move[i]).ToArray()).NaturalOrder();
     }
 
     protected override IAiMove MonitorPositions() => AiMove.Create(
