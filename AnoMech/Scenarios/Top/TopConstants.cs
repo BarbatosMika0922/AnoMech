@@ -59,7 +59,6 @@ public static class TopConstants
 
     public static class BNpcBaseId
     {
-        public const uint OmegaP1 = 15708;                   // 0x3D5C — P1 "beetle" Omega
         public const uint OmegaMDynamis = 15720;             // boss-rank Omega-M (4000A63C)
         public const uint OmegaFDynamis = 15722;             // boss-rank Omega-F
         public const uint OmegaM_3D69 = 15721;
@@ -148,14 +147,6 @@ public static class TopConstants
 
     public static class ActionId
     {
-        // -- P1 Program Loop / Pantokrator (BossMod Reborn TOP module, timings from FFLogs) --
-        public const uint ProgramLoopP1 = 31491;                    // Boss->self, 4s cast, visual
-        public const uint BlasterP1 = 31495;                        // Boss->self, 7.9s cast, visual (first tethers)
-        public const uint BlasterP1Repeat = 31496;                  // Boss->self, no cast, visual (tethers 2-3)
-        public const uint BlasterP1Last = 31497;                    // Boss->self, no cast, visual (tethers 4)
-        public const uint Pantokrator = 31499;                      // Boss->self, 5s cast, visual
-        public const uint FlameThrowerFirst = 31501;                // Helper->self, 4s cast, range 65 60-degree cone
-        public const uint FlameThrowerRest = 32368;                 // Helper->self, 4s cast, range 65 60-degree cone
         // -- Hello World family --
         public const uint HelloNearWorld = 31625;
         public const uint HelloNearWorldJump = 31626;
@@ -336,8 +327,6 @@ public static class TopConstants
 
     public static class StatusId
     {
-        // P1 Program Loop / Pantokrator numbers.
-        public static readonly ushort[] InLine = [3004, 3005, 3006, 3451];
         public const ushort MagicNumber = 3532;                     // P6: a healer limit break takes it off
         // The tank LB3s' party-wide guards.
         public const ushort LastBastion = 196;
@@ -482,7 +471,6 @@ public static class TopConstants
 
     public static class BgmId
     {
-        public const ushort TopP1 = 949;
         public const ushort TopP2 = 963;
         public const ushort TopP3 = 950;
         public const ushort TopP5 = 964; 
