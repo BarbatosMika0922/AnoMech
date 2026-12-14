@@ -13,12 +13,18 @@ public sealed class TopP5DeltaJpAi : TopP5DeltaAi
     private float SwivelSafeMul => state.SwivelCannonSide.Mul * state.EyeSpawn.Mul;
 
     // Spots read off Lily Doll's Delta diagrams, turned so the eye is north and the beetle west.
-    // Setup: the far (remote) tethers just in front of Omega-M on the beetle's side, as in a clear's
-    // footage: the edge pair (far outer, TetherOrder 2/3) either side of the middle line, the inner
-    // pair (far inner, 0/1) a little further round either side; the near (local) tethers by Final
-    // Omega, one pair on the east numbers' line, the other further out.
+    // Setup, as in-game footage has it: the far (remote) tethers by the beetle, the outer pair (far
+    // outer, TetherOrder 2/3) either side of the waymark in front of the beetle, the inner pair (far
+    // inner, 0/1) at the corners by the two numbers either side of it; they keep these spots until
+    // the punches. The near (local) tethers by Final Omega, one pair on the east numbers' line, the
+    // other further out.
+    private static readonly Vector2 FarInnerSpot = new(-9f, -7.1f);
+    private static readonly Vector2 FarOuterSpot = new(-11.8f, -2.6f);
+
+    private static Vector2 Mirrored(Vector2 p) => new(p.X, -p.Y);
+
     protected override IAiMove TetherPrePosition() => AiMove.Create(
-            new(-2.3f, -5.2f), new(-2.3f, 5.2f), new(-4.3f, -1.5f), new(-4.3f, 1.5f),
+            FarInnerSpot, Mirrored(FarInnerSpot), FarOuterSpot, Mirrored(FarOuterSpot),
             new(10.8f, -10.7f), new(10.8f, 10.7f), new(15.7f, -10.7f), new(15.7f, 10.7f))
         .Assignments(state.TetherOrder)
         .ApplyPositions(AdjustEyePosition);
@@ -32,16 +38,16 @@ public sealed class TopP5DeltaJpAi : TopP5DeltaAi
     }
 
     protected override IAiMove FistResolveSlots() => AiMove.Create(
-            new(-11.2f, -7f), new(-11.2f, 7f), new(-16.7f, -3.4f), new(-16.7f, 3.4f),
+            FarInnerSpot, Mirrored(FarInnerSpot), FarOuterSpot, Mirrored(FarOuterSpot),
             new(10.8f, -10.7f), new(10.8f, 10.7f), null, null)
         .Assignments(state.TetherOrder)
         .ApplySwaps(Swap01, Swap45)
         .ApplyPositions(AdjustEyePosition);
 
-    // For the punches the inner far pair joins the edge pair on the beetle's edge, and the outer near
-    // pair joins the inner one on the east numbers' line.
+    // For the punches the inner far pair joins the outer pair by the beetle's waymark, and the outer
+    // near pair joins the inner one on the east numbers' line.
     protected override IAiMove TetherResolveStep() => AiMove.Create(
-            new(-15.8f, -3.6f), new(-15.8f, 3.6f), null, null,
+            new(-11f, -3.4f), new(-11f, 3.4f), null, null,
             null, null, new(11.7f, -10.7f), new(11.7f, 10.7f))
         .Assignments(state.TetherOrder)
         .ApplySwaps(Swap01)
