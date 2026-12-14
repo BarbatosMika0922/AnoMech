@@ -28,10 +28,13 @@ public sealed class TopP5SigmaMoogleAi : TopP5SigmaAi
 
     private PartyRole[] Pair(int index) => state.Order.List.Skip(index * 2).Take(2).OrderBy(PriorityIndex).ToArray();
 
+    // In front of Omega-M, two rows of the four symbols, west to east ● X ▲ ■ (pairs 2, 0, 3, 1).
+    private static readonly int[] LineupColumns = [2, 0, 3, 1];
+
     protected override IAiMove Lineup() => AiMove.Create(
-        new(-6, 6), new(-6, 8), new(-2, 6), new(-2, 8),
-        new(2, 6), new(2, 8), new(6, 6), new(6, 8))
-        .Assignments(Enumerable.Range(0, 4).SelectMany(Pair).ToArray())
+        new(-6, -15), new(-6, -13), new(-2, -15), new(-2, -13),
+        new(2, -15), new(2, -13), new(6, -15), new(6, -13))
+        .Assignments(LineupColumns.SelectMany(Pair).ToArray())
         .ApplyPositions(state.NewNorthA.Apply);
 
     protected override IReadOnlyList<PartyRole> WaveCannonAssignments()
