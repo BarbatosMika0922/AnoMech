@@ -73,12 +73,14 @@ public sealed class TopP5DeltaJpAi : TopP5DeltaAi
     protected override IAiMove SwivelDodge()
     {
         // Lily Doll's Swivel Cannon diagram, south safe. Hello World hops: near (-1.6, 6.5) ->
-        // (-5.7, 13.5) -> (-2.1, 18.7); distant (-16.7, 10.7) -> (15.1, 11.2) -> (-18.7, 1.3).
+        // (-4.5, 15.5) -> (0.8, 19); distant (-15.6, 11.6) -> (15.1, 11.2) -> (-18.7, 1.3).
+        // The first Near World hit is a big circle (it took a player 7.7y off), so the next one in
+        // the chain stands 9.5y off; each jump's smaller circle keeps 6y or more clear.
         return AiMove.Create(
-            new(-16.7f, 10.7f),
+            new(-15.6f, 11.6f),
             new(-1.6f, 6.5f),
-            new(-2.1f, 18.7f),
-            new(-5.7f, 13.5f),
+            new(0.8f, 19f),
+            new(-4.5f, 15.5f),
             new(15.1f, 11.2f),
             new(-18.7f, 1.3f),
             new(10f, -1f),
