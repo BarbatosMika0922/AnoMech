@@ -23,7 +23,7 @@ public sealed class TopP5DeltaMoogleAi : TopP5DeltaAi
     private const float ShortOuter = 17f;
     // For the fists the short pairs close up inside B, as YS's layout has them: the remote tethers then
     // stretch past 10y and break before the fists' explosions leave everyone vulnerable.
-    private const float FistPairs = 11f;
+    private const float FistPairs = 10f;
     // 長線外側 a Lalafell north or south of D before the fists; then beside their number.
     private const float Lalafell = 1f;
     private const float BesideNumber = 10.6f;
