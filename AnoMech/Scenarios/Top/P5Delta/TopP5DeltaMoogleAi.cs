@@ -79,7 +79,11 @@ public sealed class TopP5DeltaMoogleAi : TopP5DeltaAi
         .Assignments(state.TetherOrder).ApplySwaps(Swap45).ApplyPositions(AdjustEyePosition);
 
     // The two short tethers without a Hello World: one on the safe side's number, one straight
-    // below it on the wall.
+    // below it on the wall. The one on the number stands on its outer edge: on the number itself it
+    // is all but as close to Hello, Near World (0, 6) as the rescued long tether (-9.5, 3.5), and when
+    // the near chain picks it instead, its second hop lands on the long tether at (16, 10), whom the
+    // distant chain's last hop then kills.
+    private const float SwivelNumber = 10.6f;
     protected override IAiMove SwivelDodge()
     {
         var points = new Vector2?[8];
@@ -90,7 +94,7 @@ public sealed class TopP5DeltaMoogleAi : TopP5DeltaAi
             else if (state.TetherOrder[i] == state.NearWorldRole) points[i] = new(0, 6 * SafeSouth);
             else
             {
-                points[i] = onTheNumber ? new(Number, Number * SafeSouth) : new(9.5f, 17 * SafeSouth);
+                points[i] = onTheNumber ? new(SwivelNumber, SwivelNumber * SafeSouth) : new(9.5f, 17 * SafeSouth);
                 onTheNumber = false;
             }
         }
