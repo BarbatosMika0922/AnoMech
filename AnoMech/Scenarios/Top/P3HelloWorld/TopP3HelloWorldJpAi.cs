@@ -30,7 +30,9 @@ public sealed class TopP3HelloWorldJpAi : IScenarioAi<TopP3HelloWorldState>
     private const float GatherAt = 9.4f;
     // The far tethers, once they have taken the red rot off the stack and their tether has broken,
     // carry on round Omega along his hitbox, each its own way, rather than cutting in to the middle.
-    private const float FarSlideAngle = 0.3f;
+    // They took it touching the stack holders, whose own rot goes off 6y round them a few seconds
+    // later, so the step (0.62 rad on the red lane) takes them about 8y clear.
+    private const float FarSlideAngle = 0.62f;
 
     // /p 基本散開: MT north, D3 D4 on the north intercardinals, H1 H2 west and east, D1 D2 on the
     // south intercardinals, ST south; on the waymark ring.
