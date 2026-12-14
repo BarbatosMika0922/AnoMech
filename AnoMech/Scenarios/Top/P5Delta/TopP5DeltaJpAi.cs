@@ -39,13 +39,14 @@ public sealed class TopP5DeltaJpAi : TopP5DeltaAi
 
     protected override IAiMove FistResolveSlots() => AiMove.Create(
             FarInnerSpot, Mirrored(FarInnerSpot), FarOuterSpot, Mirrored(FarOuterSpot),
-            new(10.8f, -10.7f), new(10.8f, 10.7f), null, null)
+            new(10.8f, -10.7f), new(10.8f, 10.7f), new(11.7f, -10.7f), new(11.7f, 10.7f))
         .Assignments(state.TetherOrder)
         .ApplySwaps(Swap01, Swap45)
         .ApplyPositions(AdjustEyePosition);
 
-    // For the punches the inner far pair joins the outer pair by the beetle's waymark, and the outer
-    // near pair joins the inner one on the east numbers' line.
+    // For the punches the inner far pair joins the outer pair by the beetle's waymark. The outer near
+    // pair has joined the inner one on the east numbers' line as soon as the fists showed, 21y apart
+    // so its tether holds.
     protected override IAiMove TetherResolveStep() => AiMove.Create(
             new(-11f, -3.4f), new(-11f, 3.4f), null, null,
             null, null, new(11.7f, -10.7f), new(11.7f, 10.7f))
@@ -101,7 +102,7 @@ public sealed class TopP5DeltaJpAi : TopP5DeltaAi
             new(9.2f, 17f)
         )
         .Assignments(state.TetherOrder)
-        .ApplySwaps(HelloWorldSeats, Swap45, EyeSideInnerNearToFinalOmega, SafeOuterNearStays)
+        .ApplySwaps(HelloWorldSeats, Swap45, DangerInnerNearToBeetle, SafeOuterNearStays)
         .ApplyPositions(SwivelSafeSide, AdjustEyePosition);
     }
 
@@ -125,7 +126,7 @@ public sealed class TopP5DeltaJpAi : TopP5DeltaAi
             null
         )
         .Assignments(state.TetherOrder)
-        .ApplySwaps(HelloWorldSeats, Swap45, EyeSideInnerNearToFinalOmega, SafeOuterNearStays)
+        .ApplySwaps(HelloWorldSeats, Swap45, DangerInnerNearToBeetle, SafeOuterNearStays)
         .ApplyPositions(SwivelSafeSide, AdjustEyePosition);
     }
 
@@ -142,7 +143,7 @@ public sealed class TopP5DeltaJpAi : TopP5DeltaAi
             new(0.7f, 7.3f)
         )
         .Assignments(state.TetherOrder)
-        .ApplySwaps(HelloWorldSeats, Swap45, EyeSideInnerNearToFinalOmega, SafeOuterNearStays)
+        .ApplySwaps(HelloWorldSeats, Swap45, DangerInnerNearToBeetle, SafeOuterNearStays)
         .ApplyPositions(SwivelSafeSide, AdjustEyePosition);
     }
 
@@ -155,7 +156,7 @@ public sealed class TopP5DeltaJpAi : TopP5DeltaAi
             null, null
         )
         .Assignments(state.TetherOrder)
-        .ApplySwaps(HelloWorldSeats, Swap45, EyeSideInnerNearToFinalOmega, SafeOuterNearStays)
+        .ApplySwaps(HelloWorldSeats, Swap45, DangerInnerNearToBeetle, SafeOuterNearStays)
         .ApplyPositions(SwivelSafeSide, AdjustEyePosition);
     }
 
@@ -165,9 +166,12 @@ public sealed class TopP5DeltaJpAi : TopP5DeltaAi
         s.ByRole(state.FarWorldTetherIndex == 1 ? state.TetherOrder[0] : state.TetherOrder[1], state.NearWorldRole);
     }
 
-    private void EyeSideInnerNearToFinalOmega(IAiRoles s)
+    // Of the inner near pair, the one Swivel Cannon's side leaves in danger (it waited on that side
+    // for the monitors, slot 4 north, slot 5 south) runs to the beetle's feet, the safe one away from
+    // the beetle towards Final Omega: slot 4 of the dodge is the far spot, slot 5 the beetle's feet.
+    private void DangerInnerNearToBeetle(IAiRoles s)
     {
-        if (state.EyeSpawn.Mul < 0)
+        if (SwivelSafeMul > 0)
             s.ByPosition(4, 5);
     }
 
