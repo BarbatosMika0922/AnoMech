@@ -18,21 +18,27 @@ public sealed class TopP5DeltaMoogleAi : TopP5DeltaAi
     // tethers by B, the long ones by D and its two numbers.
     private const float Waymark = 13.63f;
     private const float Number = 9.64f;
-    // 短線內側 either side of B, 5y apart so their tether holds. 短線外側 out past them and 12y apart,
-    // so their tether breaks the moment it goes live (①→すぐに切れる), as YS's (10, ±7) did.
+    // For the fists 短線內側 go either side of B, 5y apart so their tether holds, and 短線外側 out past
+    // them, 12y apart, so their tether breaks the moment it goes live (①→すぐに切れる), as YS's (10, ±7) did.
     private const float BSide = 2.5f;
     private const float ShortOuter = 16f;
     private const float ShortOuterSide = 6f;
+    // The setup (德尔塔运动会), with the eye at 12 o'clock: the near (local) tethers at 9 o'clock, either
+    // side of the two numbers and a little outside them; the far (remote) tethers at 3 o'clock, the
+    // outer pair just above and below B, the inner pair on the inside of the two numbers.
+    private const float NumberFlank = 3.2f;
+    private const float NumberOutside = 0.8f;
+    private const float BFlank = 3f;
+    private const float NumberInside = 7.3f;
     // For the fists the short pairs close up inside B on YS's spots.
     private const float FistPairs = 10f;
-    // 長線外側 a Lalafell north or south of D before the fists; for the fists both long pairs take
-    // YS's spots by their number.
-    private const float Lalafell = 1f;
+    // For the fists both long pairs take YS's spots by their number.
     private bool OuterFistsSwap => state.FistColors[4] == state.FistColors[6];
 
     protected override IAiMove TetherPrePosition() => AiMove.Create(
-        new(Waymark, -BSide), new(Waymark, BSide), new(ShortOuter, -ShortOuterSide), new(ShortOuter, ShortOuterSide),
-        new(-Number, -Number), new(-Number, Number), new(-Waymark, -Lalafell), new(-Waymark, Lalafell))
+        new(Waymark, -BFlank), new(Waymark, BFlank), new(Number, -NumberInside), new(Number, NumberInside),
+        new(-Number + NumberFlank, -Number - NumberOutside), new(-Number + NumberFlank, Number + NumberOutside),
+        new(-Number - NumberFlank, -Number - NumberOutside), new(-Number - NumberFlank, Number + NumberOutside))
         .Assignments(state.TetherOrder).ApplyPositions(AdjustEyePosition);
 
     protected override void Swap01(IAiRoles roles)
