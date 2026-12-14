@@ -105,6 +105,41 @@ public sealed class TopP5DeltaMoogleAi : TopP5DeltaAi
         return AiMove.Create(points).Assignments(state.TetherOrder).ApplyPositions(AdjustEyePosition);
     }
 
+    // After the monitors, before Swivel Cannon shows its side (the moogle guide's 侧边波动炮 diagram): the
+    // long tethers drawn north-south, one pair down the middle and one a little inside the west
+    // numbers, each keeping its monitor side; the Hello World pair and the wall dodger bunched just
+    // north of Omega on the middle pair's line, the number dodger out east.
+    private const float SwivelWaitAt = 41.6f;
+
+    protected override void ScheduleTetherBreak(AiManager ai)
+    {
+        ai.Move(SwivelWaitAt, SwivelWait);
+        base.ScheduleTetherBreak(ai);
+    }
+
+    private IAiMove SwivelWait()
+    {
+        var points = new Vector2?[8];
+        Vector2[] bunch = [new(-0.7f, -3f), new(0f, -3.4f), new(0.7f, -3f)];
+        var inBunch = 0;
+        var onTheNumber = true;
+        for (var i = 0; i < 4; i++)
+        {
+            var role = state.TetherOrder[i];
+            if (role != state.FarWorldRole && role != state.NearWorldRole && onTheNumber)
+            {
+                points[i] = new(12f, -6.2f);
+                onTheNumber = false;
+            }
+            else points[i] = bunch[inBunch++];
+        }
+        points[4] = new(-0.7f, -13.9f);
+        points[5] = new(-0.5f, 12.8f);
+        points[6] = new(-9f, -10.5f);
+        points[7] = new(-9f, 10.5f);
+        return AiMove.Create(points).Assignments(state.TetherOrder).ApplySwaps(Swap45).ApplyPositions(AdjustEyePosition);
+    }
+
     protected override IAiMove RescueUnsafe() => AiMove.Single(
         state.TetherOrder[(SafeSouth > 0) ^ OuterFistsSwap ? 6 : 7], new(-9.5f, 3.5f * SafeSouth))
         .ApplyPositions(AdjustEyePosition);
