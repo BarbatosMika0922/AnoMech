@@ -17,8 +17,8 @@ public sealed class TopP5DeltaMoogleAi : TopP5DeltaAi
     // The waymark ring's numbers (1-4 intercardinal), by which the long tethers stand.
     private const float Number = 9.64f;
     // The short (remote) tethers, from the moogle guide's diagrams with the eye at 12 o'clock: at 3
-    // o'clock, the outer pair (TetherOrder 2/3, "far outer") out by the wall either side of the
-    // middle, the inner pair (0/1, "far inner") in by the east numbers. Once the fists show, the
+    // o'clock, the outer pair (TetherOrder 2/3, "close outer") out by the wall either side of the
+    // middle, the inner pair (0/1, "close inner") in by the east numbers. Once the fists show, the
     // outer pair steps in level with the inner one, all four in a north-south line: the outer pair
     // 4.6y apart so its tether holds, the inner pair 12.4y apart so its tether breaks the moment it
     // goes live (①→すぐに切れる).
