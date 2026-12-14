@@ -10,6 +10,8 @@ namespace AnoMech.Scenarios.Top;
 public sealed class TopZone : IZone
 {
     public static readonly TopZone Instance = new();
+    // UNVERIFIED: P1's track (BGM_EX4_Ban_08, next to P3's Ban_09) and the duty's opening weather.
+    public static readonly Phase P1 = new(Instance, "P1", 77, BgmId.TopP1);
     public static readonly Phase P2 = new(Instance, "P2", 78, BgmId.TopP2,
         arenaMapEffectOverrides: new Dictionary<byte, ushort> { [0x0A] = 1 });
     // UNVERIFIED: P3's own weather; it borrows P2's and the scenario's MapEffects turn the floor into
