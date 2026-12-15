@@ -19,7 +19,7 @@ internal sealed unsafe class BattleCharas : IBattleCharas
 {
     private const byte RaceLalafell = 3;
     private const byte TribePlainsfolk = 5;
-    private const byte SexFemale = 1;
+    private const byte SexMale = 0;
     private const byte BodyTypeAdult = 1;
 
     private const uint DoppelMaxHealth = 100_000;
@@ -221,7 +221,7 @@ internal sealed unsafe class BattleCharas : IBattleCharas
     private static void WriteCustomize(ref CustomizeData c)
     {
         c.Race = RaceLalafell;
-        c.Sex = SexFemale;
+        c.Sex = SexMale;
         c.BodyType = BodyTypeAdult;
         c.Height = 50;
         c.Tribe = TribePlainsfolk;

@@ -300,6 +300,7 @@ public sealed class TopP5DeltaScenario : IMultiplayerReplayable
                                      .Select(i => party.Get(state.TetherOrder[i])!.Position)
                                      .ToList();
         punchSpots = punchTargets;
+        var failures = new List<string>();
         for(var i = 0; i < 8; i++)
         {
             var punch = rocketPunches[i];
@@ -311,7 +312,19 @@ public sealed class TopP5DeltaScenario : IMultiplayerReplayable
             var inRange = punch.Find(targets).InsideCircle(punchTargets[i], Geometry.RocketPunchAoeRadius);
             bool failed = inRange.Count != 1 || inRange[0].FistColor == state.FistColors[i];
             punch.Cast(failed ? Actions.DeltaUnmitigatedExplosion : Actions.DeltaExplosion, punchTargets[i]);
+            if (failed)
+            {
+                var reason = inRange.Count switch
+                {
+                    0 => "附近沒有配對拳頭",
+                    1 => "配到同色拳頭",
+                    _ => "範圍內有多顆拳頭",
+                };
+                failures.Add($"{state.TetherOrder[i]}（{reason}）");
+            }
         }
+        if (failures.Count > 0)
+            world.Announce($"一運拳頭配對失敗：{string.Join("、", failures)}");
     }
 
     private void FireBeyondDefenseAoe()

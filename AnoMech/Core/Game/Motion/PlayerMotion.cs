@@ -57,7 +57,7 @@ internal sealed class PlayerMotion : CharacterMotion, INavigated
         => Proxy is { Exists: true } native ? lastRotation = native.Rotation : lastRotation;
 
     // Only a bot steers around geometry; a human walks a forced follow (Confusion) straight.
-    public ObstacleField Obstacles => DebugBotControl.Enabled ? obstacles : ObstacleField.Empty;
+    public ObstacleField Obstacles => DebugBotControl.MovementEnabled ? obstacles : ObstacleField.Empty;
     public float HitboxRadius => Proxy.HitboxRadius;
     public bool TurnsAlongPath => false;
 
@@ -76,7 +76,7 @@ internal sealed class PlayerMotion : CharacterMotion, INavigated
     // The client drops an ActorMove for its own player, so the turn goes as a SetPos on the spot.
     public override void TurnTo(float rotation)
     {
-        if (DebugBotControl.Enabled) Proxy.SetPos(Proxy.Position, rotation);
+        if (DebugBotControl.MovementEnabled) Proxy.SetPos(Proxy.Position, rotation);
     }
 
     void INavigated.Turn(float rotation) => TurnTo(rotation);
@@ -85,13 +85,13 @@ internal sealed class PlayerMotion : CharacterMotion, INavigated
 
     public override void MoveTo(Vector3 target, float speed, float? finalRotation)
     {
-        if (DebugBotControl.Enabled) navigator.MoveTo(target, speed, finalRotation);
+        if (DebugBotControl.MovementEnabled) navigator.MoveTo(target, speed, finalRotation);
     }
 
     // Releasing always applies: it only ever hands control back.
     public override void Follow(SimCharacter? target, float speed)
     {
-        if (target is null || DebugBotControl.Enabled) navigator.Follow(target, speed, forced: false);
+        if (target is null || DebugBotControl.MovementEnabled) navigator.Follow(target, speed, forced: false);
     }
 
     // The client walks the follow itself at its own speed; the next resend carries a new target.
@@ -143,7 +143,7 @@ internal sealed class PlayerMotion : CharacterMotion, INavigated
 
     public override void Intercept(SimTether? tether, float margin)
     {
-        if (DebugBotControl.Enabled) navigator.Intercept(tether, margin);
+        if (DebugBotControl.MovementEnabled) navigator.Intercept(tether, margin);
     }
 
     public override void Stop() => navigator.Stop();
@@ -218,7 +218,7 @@ internal sealed class PlayerMotion : CharacterMotion, INavigated
             return;
         }
         TickForcedFollow(deltaSeconds);
-        if (!DebugBotControl.Enabled || gates.MovementLocked) navigator.DropUnforced();
+        if (!DebugBotControl.MovementEnabled || gates.MovementLocked) navigator.DropUnforced();
         navigator.Tick(deltaSeconds, held: IsHeld || gates.AnimationLocked, gates.SpeedFactor);
     }
 

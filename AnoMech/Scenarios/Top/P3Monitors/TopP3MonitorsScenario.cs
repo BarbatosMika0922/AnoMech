@@ -20,7 +20,12 @@ public sealed class TopP3MonitorsScenario : IScenario
     public string Name => "Monitors";
     public IPhase Phase => TopZone.P3;
 
-    public IReadOnlyList<IScenarioAi> AiStrats => [new TopP3MonitorsJpAi(hFirst: false), new TopP3MonitorsJpAi(hFirst: true)];
+    public IReadOnlyList<IScenarioAi> AiStrats =>
+    [
+        new TopP3MonitorsJpAi(hFirst: true, moogle: true),
+        new TopP3MonitorsJpAi(hFirst: false),
+        new TopP3MonitorsJpAi(hFirst: true),
+    ];
 
     public void DrawSettings() => settingsWindow.Draw();
     public object SettingsOverrides => settingsWindow.Overrides;

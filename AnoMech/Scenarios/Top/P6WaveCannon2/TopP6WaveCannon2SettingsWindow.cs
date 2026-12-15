@@ -11,7 +11,7 @@ public sealed class TopP6WaveCannon2SettingsWindow
 
     public void Draw()
     {
-        if (ImGui.Button("Auto")) ResetAll();
+        if (ImGui.Button("自動")) ResetAll();
         if (SettingsGrid.Begin("##p6wavecannon2"))
         {
             SettingsGrid.FightOnlyNote();
@@ -28,11 +28,11 @@ public sealed class TopP6WaveCannon2SettingsWindow
     private void DrawCosmoArrow()
     {
         var v = Overrides.InFirst;
-        SettingsGrid.Row("Cosmo Arrow:");
-        if (ImGui.RadioButton("Auto##cosmo", v == null))  Overrides.InFirst = null;
+        SettingsGrid.Row("宇宙箭");
+        if (ImGui.RadioButton("自動##cosmo", v == null))  Overrides.InFirst = null;
         ImGui.SameLine();
-        if (ImGui.RadioButton("In##cosmo",   v == true))  Overrides.InFirst = true;
+        if (ImGui.RadioButton("先進內圈##cosmo",   v == true))  Overrides.InFirst = true;
         ImGui.SameLine();
-        if (ImGui.RadioButton("Out##cosmo",  v == false)) Overrides.InFirst = false;
+        if (ImGui.RadioButton("先去外圈##cosmo",  v == false)) Overrides.InFirst = false;
     }
 }

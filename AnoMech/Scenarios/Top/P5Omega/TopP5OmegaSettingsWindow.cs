@@ -16,20 +16,20 @@ public sealed class TopP5OmegaSettingsWindow
     public void Draw()
     {
         var solo = !PerRole.SeatsActive;
-        if (ImGui.Button("Auto"))
+        if (ImGui.Button("自動"))
         {
             ResetFight();
             if (solo) ResetMine();
         }
         if (SettingsGrid.Begin("##p5omega"))
         {
-            DrawAttack("First F attack:",  "1f", OmegaAttack.Legs,   "Legs",   OmegaAttack.Staff,  "Staff",
+            DrawAttack("歐米茄 F 第一次攻擊",  "1f", OmegaAttack.Legs,   "腿刃",   OmegaAttack.Staff,  "法杖",
                        () => Overrides.FirstFAttack,  v => Overrides.FirstFAttack  = v);
-            DrawAttack("First M attack:",  "1m", OmegaAttack.Sword,  "Sword",  OmegaAttack.Shield, "Shield",
+            DrawAttack("歐米茄 M 第一次攻擊",  "1m", OmegaAttack.Sword,  "劍",  OmegaAttack.Shield, "盾",
                        () => Overrides.FirstMAttack,  v => Overrides.FirstMAttack  = v);
-            DrawAttack("Second F attack:", "2f", OmegaAttack.Legs,   "Legs",   OmegaAttack.Staff,  "Staff",
+            DrawAttack("歐米茄 F 第二次攻擊", "2f", OmegaAttack.Legs,   "腿刃",   OmegaAttack.Staff,  "法杖",
                        () => Overrides.SecondFAttack, v => Overrides.SecondFAttack = v);
-            DrawAttack("Second M attack:", "2m", OmegaAttack.Sword,  "Sword",  OmegaAttack.Shield, "Shield",
+            DrawAttack("歐米茄 M 第二次攻擊", "2m", OmegaAttack.Sword,  "劍",  OmegaAttack.Shield, "盾",
                        () => Overrides.SecondMAttack, v => Overrides.SecondMAttack = v);
             DrawWaveCannon();
             DrawMonitorSide();
@@ -47,15 +47,15 @@ public sealed class TopP5OmegaSettingsWindow
 
     public void DrawPerPlayer()
     {
-        if (ImGui.Button("Auto")) ResetPerPlayer();
+        if (ImGui.Button("自動")) ResetPerPlayer();
         if (SettingsGrid.Begin("##p5omegaplayers"))
         {
             editingSeat = SettingsGrid.SeatRow("##omegaseat", editingSeat);
             DrawExtraDynamis();
             DrawHelloWorldOrder();
             DrawHelloWorldType();
-            SettingsGrid.ForcedRecapRow("Hello World set:", Overrides.HelloWorldOrder);
-            SettingsGrid.ForcedRecapRow("Extra dynamis set:", Overrides.ExtraDynamis);
+            SettingsGrid.ForcedRecapRow("已指定遠近傳遞", Overrides.HelloWorldOrder);
+            SettingsGrid.ForcedRecapRow("已指定額外潛能量", Overrides.ExtraDynamis);
             SettingsGrid.End();
         }
         SettingsGrid.ConflictRows(Overrides.Validate());
@@ -95,7 +95,7 @@ public sealed class TopP5OmegaSettingsWindow
     {
         var v = get();
         SettingsGrid.Row(label);
-        if (ImGui.RadioButton($"Auto##{suffix}",    v == null))     set(null);
+        if (ImGui.RadioButton($"自動##{suffix}",    v == null))     set(null);
         ImGui.SameLine();
         if (ImGui.RadioButton($"{nameA}##{suffix}", v == optionA))  set(optionA);
         ImGui.SameLine();
@@ -105,71 +105,71 @@ public sealed class TopP5OmegaSettingsWindow
     private void DrawWaveCannon()
     {
         var v = Overrides.FirstWaveCannonFront;
-        SettingsGrid.Row("Diffuse Wave Cannon:");
-        if (ImGui.RadioButton("Auto##wc",       v == null))  Overrides.FirstWaveCannonFront = null;
+        SettingsGrid.Row("擴散波動砲");
+        if (ImGui.RadioButton("自動##wc",       v == null))  Overrides.FirstWaveCannonFront = null;
         ImGui.SameLine();
-        if (ImGui.RadioButton("Horizontal##wc", v == false)) Overrides.FirstWaveCannonFront = false;
+        if (ImGui.RadioButton("橫向##wc", v == false)) Overrides.FirstWaveCannonFront = false;
         ImGui.SameLine();
-        if (ImGui.RadioButton("Vertical##wc",   v == true))  Overrides.FirstWaveCannonFront = true;
+        if (ImGui.RadioButton("縱向##wc",   v == true))  Overrides.FirstWaveCannonFront = true;
     }
 
     private void DrawMonitorSide()
     {
         var v = Overrides.MonitorSide;
-        SettingsGrid.Row("Monitor side:");
-        if (ImGui.RadioButton("Auto##mon",  v == null))               Overrides.MonitorSide = null;
+        SettingsGrid.Row("小電視方向");
+        if (ImGui.RadioButton("自動##mon",  v == null))               Overrides.MonitorSide = null;
         ImGui.SameLine();
-        if (ImGui.RadioButton("Left##mon",  v == MonitorSide.Left))   Overrides.MonitorSide = MonitorSide.Left;
+        if (ImGui.RadioButton("左##mon",  v == MonitorSide.Left))   Overrides.MonitorSide = MonitorSide.Left;
         ImGui.SameLine();
-        if (ImGui.RadioButton("Right##mon", v == MonitorSide.Right))  Overrides.MonitorSide = MonitorSide.Right;
+        if (ImGui.RadioButton("右##mon", v == MonitorSide.Right))  Overrides.MonitorSide = MonitorSide.Right;
     }
 
     private void DrawBeetleSpawn()
     {
-        SettingsGrid.Row("Beetle spawn:");
-        if (ImGui.RadioButton("Auto##beetle", Overrides.BettleSpawnDirection == null)) Overrides.BettleSpawnDirection = null;
+        SettingsGrid.Row("甲蟲歐米茄出現方位");
+        if (ImGui.RadioButton("自動##beetle", Overrides.BettleSpawnDirection == null)) Overrides.BettleSpawnDirection = null;
         foreach (var d in Direction.Cardinal)
         {
             ImGui.SameLine();
-            if (ImGui.RadioButton($"{d.Name()}##beetle", Overrides.BettleSpawnDirection == d)) Overrides.BettleSpawnDirection = d;
+            if (ImGui.RadioButton($"{TopZone.DirectionLabels[d.Index()]}##beetle", Overrides.BettleSpawnDirection == d)) Overrides.BettleSpawnDirection = d;
         }
     }
 
     private void DrawExtraDynamis()
     {
         var v = Overrides.ExtraDynamis.Effective(editingSeat);
-        SettingsGrid.PlayerRow("extra dynamis stack:");
-        if (ImGui.RadioButton("Auto##dyn", v == null))  Overrides.ExtraDynamis.Set(editingSeat, null);
+        SettingsGrid.PlayerRow("額外潛能量層數");
+        if (ImGui.RadioButton("自動##dyn", v == null))  Overrides.ExtraDynamis.Set(editingSeat, null);
         ImGui.SameLine();
-        if (ImGui.RadioButton("No##dyn",   v == false)) Overrides.ExtraDynamis.Set(editingSeat, false);
+        if (ImGui.RadioButton("否##dyn",   v == false)) Overrides.ExtraDynamis.Set(editingSeat, false);
         ImGui.SameLine();
-        if (ImGui.RadioButton("Yes##dyn",  v == true))  Overrides.ExtraDynamis.Set(editingSeat, true);
+        if (ImGui.RadioButton("是##dyn",  v == true))  Overrides.ExtraDynamis.Set(editingSeat, true);
     }
 
     private void DrawHelloWorldOrder()
     {
         var v = Overrides.HelloWorldOrder.Effective(editingSeat);
-        SettingsGrid.PlayerRow("Hello World order:");
-        if (ImGui.RadioButton("Auto##hwo",   v == null))                          SetOrder(null);
+        SettingsGrid.PlayerRow("你好世界順序");
+        if (ImGui.RadioButton("自動##hwo",   v == null))                          SetOrder(null);
         ImGui.SameLine();
-        if (ImGui.RadioButton("Any##hwo",    v == HelloWorldOrderOption.Any))     SetOrder(HelloWorldOrderOption.Any);
+        if (ImGui.RadioButton("任意##hwo",    v == HelloWorldOrderOption.Any))     SetOrder(HelloWorldOrderOption.Any);
         ImGui.SameLine();
-        if (ImGui.RadioButton("First##hwo",  v == HelloWorldOrderOption.First))   SetOrder(HelloWorldOrderOption.First);
+        if (ImGui.RadioButton("第一輪##hwo",  v == HelloWorldOrderOption.First))   SetOrder(HelloWorldOrderOption.First);
         ImGui.SameLine();
-        if (ImGui.RadioButton("Second##hwo", v == HelloWorldOrderOption.Second))  SetOrder(HelloWorldOrderOption.Second);
+        if (ImGui.RadioButton("第二輪##hwo", v == HelloWorldOrderOption.Second))  SetOrder(HelloWorldOrderOption.Second);
         ImGui.SameLine();
-        if (ImGui.RadioButton("None##hwo",   v == HelloWorldOrderOption.None))    SetOrder(HelloWorldOrderOption.None);
+        if (ImGui.RadioButton("無##hwo",   v == HelloWorldOrderOption.None))    SetOrder(HelloWorldOrderOption.None);
     }
 
     private void DrawHelloWorldType()
     {
         var v = Overrides.HelloWorldType.Effective(editingSeat);
-        SettingsGrid.PlayerRow("Hello World type:");
-        if (ImGui.RadioButton("Auto##hwt", v == null))                        Overrides.HelloWorldType.Set(editingSeat, null);
+        SettingsGrid.PlayerRow("你好世界類型");
+        if (ImGui.RadioButton("自動##hwt", v == null))                        Overrides.HelloWorldType.Set(editingSeat, null);
         ImGui.SameLine();
-        if (ImGui.RadioButton("Near##hwt", v == HelloWorldTypeOption.Near))   Overrides.HelloWorldType.Set(editingSeat, HelloWorldTypeOption.Near);
+        if (ImGui.RadioButton("近傳##hwt", v == HelloWorldTypeOption.Near))   Overrides.HelloWorldType.Set(editingSeat, HelloWorldTypeOption.Near);
         ImGui.SameLine();
-        if (ImGui.RadioButton("Far##hwt",  v == HelloWorldTypeOption.Far))    Overrides.HelloWorldType.Set(editingSeat, HelloWorldTypeOption.Far);
+        if (ImGui.RadioButton("遠傳##hwt",  v == HelloWorldTypeOption.Far))    Overrides.HelloWorldType.Set(editingSeat, HelloWorldTypeOption.Far);
     }
 
     private void SetOrder(HelloWorldOrderOption? option) => Overrides.HelloWorldOrder.Set(editingSeat, option);
@@ -177,13 +177,13 @@ public sealed class TopP5OmegaSettingsWindow
     private void DrawForceButtons()
     {
         var who = PerRole.SeatsActive ? $" ({SettingsGrid.RoleLabel(editingSeat)})" : "";
-        if (ImGui.Button($"Force take monitor{who}"))
+        if (ImGui.Button($"指定接小電視{who}"))
         {
             Overrides.ExtraDynamis.Set(editingSeat, true);
             SetOrder(HelloWorldOrderOption.Second);
         }
         ImGui.SameLine();
-        if (ImGui.Button($"Force take tether{who}"))
+        if (ImGui.Button($"指定接線{who}"))
         {
             Overrides.ExtraDynamis.Set(editingSeat, true);
             SetOrder(HelloWorldOrderOption.First);

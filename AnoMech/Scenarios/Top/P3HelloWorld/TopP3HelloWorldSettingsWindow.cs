@@ -4,17 +4,17 @@ namespace AnoMech.Scenarios.Top.P3HelloWorld;
 
 public sealed class TopP3HelloWorldSettingsWindow
 {
-    private static readonly string[] Labels = ["Stack first (red rot)", "Defamation first (blue rot)", "Remote tether first", "Local tether first"];
+    private static readonly string[] Labels = ["先分攤（紅毒）", "先大圈（藍毒）", "先遠距連線", "先近距連線"];
 
     public TopP3HelloWorldStateOverrides Overrides { get; } = new();
 
     public void Draw()
     {
-        if (ImGui.Button("Auto")) Overrides.PlayerPair = null;
+        if (ImGui.Button("自動")) Overrides.PlayerPair = null;
         if (SettingsGrid.Begin("##topp3helloworld"))
         {
-            SettingsGrid.PlayerRow("First job:");
-            if (ImGui.RadioButton("Auto##hwpair", Overrides.PlayerPair == null)) Overrides.PlayerPair = null;
+            SettingsGrid.PlayerRow("第一個機制");
+            if (ImGui.RadioButton("自動##hwpair", Overrides.PlayerPair == null)) Overrides.PlayerPair = null;
             for (var i = 0; i < Labels.Length; i++)
             {
                 ImGui.SameLine();

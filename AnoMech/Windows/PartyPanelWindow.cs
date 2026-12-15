@@ -72,7 +72,7 @@ internal sealed unsafe class PartyPanelWindow : Window
 
     public override void Draw()
     {
-        ImGui.TextUnformatted("Party");
+        ImGui.TextUnformatted("隊伍");
         ImGui.Separator();
         DrawSeats();
         DrawLobby();
@@ -82,7 +82,7 @@ internal sealed unsafe class PartyPanelWindow : Window
         // Locked once Started: the choreography only makes sense replayed from a fresh Start.
         var botControlled = mp.DebugBotControlled;
         ImGui.BeginDisabled(mp.Session.Started);
-        if (ImGui.Checkbox("Debug AI bot", ref botControlled))
+        if (ImGui.Checkbox("AI 代操（除錯）", ref botControlled))
             mp.SetDebugBotControlled(botControlled);
         ImGui.EndDisabled();
         if (ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
@@ -112,7 +112,7 @@ internal sealed unsafe class PartyPanelWindow : Window
             ImGui.TextUnformatted(SettingsGrid.RoleLabel(role));
 
             ImGui.TableNextColumn();
-            if (!claimed) ImGui.TextColored(MutedColor, "bot");
+            if (!claimed) ImGui.TextColored(MutedColor, "AI 隊友");
             else if (mine) ImGui.TextUnformatted($"{mp.Session.NameOf(peerId)} (you)");
             else DrawPeerName(peerId);
 
@@ -120,13 +120,13 @@ internal sealed unsafe class PartyPanelWindow : Window
             if (mine)
             {
                 ImGui.BeginDisabled(mp.Session.Started);
-                if (SeatButton("Release")) mp.ReleaseRole();
+                if (SeatButton("釋出")) mp.ReleaseRole();
                 ImGui.EndDisabled();
             }
             else if (!claimed)
             {
                 ImGui.BeginDisabled(mp.Session.Started || myMismatchVsHost);
-                if (SeatButton("Take")) mp.ClaimRole(role);
+                if (SeatButton("加入")) mp.ClaimRole(role);
                 ImGui.EndDisabled();
             }
             else if (mp.IsHost)
@@ -146,7 +146,7 @@ internal sealed unsafe class PartyPanelWindow : Window
             .ToList();
         if (unseated.Count == 0) return;
         ImGui.Spacing();
-        ImGui.TextDisabled("No seat yet");
+        ImGui.TextDisabled("尚未選擇職位");
         foreach (var id in unseated)
         {
             ImGui.PushID(id.ToString());
@@ -175,7 +175,7 @@ internal sealed unsafe class PartyPanelWindow : Window
             ImGui.SameLine();
             ImGui.TextUnformatted(name);
             ImGui.SameLine();
-            if (ImGui.SmallButton("Unban")) mp.UnbanPeer(id);
+            if (ImGui.SmallButton("解除封鎖")) mp.UnbanPeer(id);
             ImGui.PopID();
         }
     }
@@ -204,7 +204,7 @@ internal sealed unsafe class PartyPanelWindow : Window
     // SmallButton sized to the widest seat action, so the column lines up.
     private static bool SeatButton(string label)
     {
-        var width = ImGui.CalcTextSize("Release").X + ImGui.GetStyle().FramePadding.X * 2;
+        var width = ImGui.CalcTextSize("釋出").X + ImGui.GetStyle().FramePadding.X * 2;
         ImGui.PushStyleVar(ImGuiStyleVar.FramePadding, new Vector2(ImGui.GetStyle().FramePadding.X, 0f));
         var clicked = ImGui.Button(label, new Vector2(width, 0f));
         ImGui.PopStyleVar();
@@ -217,7 +217,7 @@ internal sealed unsafe class PartyPanelWindow : Window
         if (!ImGui.BeginPopup("##peermenu")) return;
         ImGui.TextDisabled(mp.Session.NameOf(peerId));
         ImGui.BeginDisabled(mp.Session.Started);
-        if (ImGui.BeginMenu("Move to seat"))
+        if (ImGui.BeginMenu("移至職位"))
         {
             for (var i = 0; i < 8; i++)
             {
@@ -228,11 +228,11 @@ internal sealed unsafe class PartyPanelWindow : Window
             }
             ImGui.EndMenu();
         }
-        if (seat != null && ImGui.MenuItem("Unseat")) mp.UnassignRole(peerId);
+        if (seat != null && ImGui.MenuItem("移出職位")) mp.UnassignRole(peerId);
         ImGui.EndDisabled();
         ImGui.Separator();
-        if (ImGui.MenuItem("Kick...")) Confirm(peerId, ban: false);
-        if (ImGui.MenuItem("Ban...")) Confirm(peerId, ban: true);
+        if (ImGui.MenuItem("踢出…")) Confirm(peerId, ban: false);
+        if (ImGui.MenuItem("封鎖…")) Confirm(peerId, ban: true);
         ImGui.EndPopup();
     }
 
@@ -262,7 +262,7 @@ internal sealed unsafe class PartyPanelWindow : Window
             ? "They stay out of this session until you unban them."
             : "They can come back with the session code. Mid-fight it ends the run.");
         MainWindow.PushSemanticColors(MainWindow.StopColor);
-        if (ImGui.Button(confirm.Ban ? "Ban them" : "Kick them"))
+        if (ImGui.Button(confirm.Ban ? "封鎖" : "踢出"))
         {
             if (confirm.Ban) mp.BanPeer(confirm.Peer);
             else mp.KickPeer(confirm.Peer);
@@ -271,7 +271,7 @@ internal sealed unsafe class PartyPanelWindow : Window
         }
         MainWindow.PopSemanticColors();
         ImGui.SameLine();
-        if (ImGui.Button("Cancel"))
+        if (ImGui.Button("取消"))
         {
             pendingConfirm = null;
             ImGui.CloseCurrentPopup();

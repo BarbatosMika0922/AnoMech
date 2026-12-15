@@ -52,12 +52,12 @@ internal sealed class MultiplayerUi
         var scale = ImGuiHelpers.GlobalScale;
         if (ImGui.Button("‹ Back")) back();
         ImGui.SameLine();
-        ImGui.TextUnformatted("Multiplayer");
+        ImGui.TextUnformatted("多人練習");
         ImGui.Separator();
 
         if (ShowEmbeddedServer)
         {
-            if (ImGui.Button("Run embedded server"))
+            if (ImGui.Button("啟動內建伺服器"))
             {
                 UseCharacterName();
                 embeddedError = mp.HostEmbeddedSession(Plugin.Config.EmbeddedRelayPort);
@@ -96,7 +96,7 @@ internal sealed class MultiplayerUi
         var codeProblem = code.Length == 0 ? "Type the session code first."
             : RelayWire.IsValidCode(code) ? null
             : code.Length != RelayWire.CodeLength ? $"A session code is {RelayWire.CodeLength} characters."
-            : "Session codes never contain 0, O, 1 or I. Check it for typos.";
+            : "房間代碼s never contain 0, O, 1 or I. Check it for typos.";
         ImGui.BeginDisabled(codeProblem != null);
         var join = ImGui.Button(joinLabel, new Vector2(buttonWidth, 0));
         ImGui.EndDisabled();
@@ -104,7 +104,7 @@ internal sealed class MultiplayerUi
             ImGui.SetTooltip(joinBlocked);
         ImGui.SameLine();
         ImGui.SetNextItemWidth(100f * scale);
-        join |= ImGui.InputTextWithHint("##joincode", "Session code", ref joinCode, 16,
+        join |= ImGui.InputTextWithHint("##joincode", "房間代碼", ref joinCode, 16,
             ImGuiInputTextFlags.CharsUppercase | ImGuiInputTextFlags.EnterReturnsTrue);
         ImGui.EndDisabled();
         if (join && canConnect)
@@ -125,7 +125,7 @@ internal sealed class MultiplayerUi
         if (codeError is { } shown && shown.Code == code)
             ImGui.TextColored(BadColor, shown.Message);
         else if (mp.ConnectionError is { } err)
-            ImGui.TextColored(BadColor, $"Connection failed: {err}");
+            ImGui.TextColored(BadColor, $"連線失敗：{err}");
         else if (mp.SessionEndReason is { } endReason)
             ImGui.TextColored(WarnColor, endReason);
     }
@@ -161,17 +161,17 @@ internal sealed class MultiplayerUi
         var detailX = ImGui.GetCursorPosX();
         if (valid)
         {
-            ImGui.TextUnformatted(config.UseCustomRelay ? url : "Default server");
+            ImGui.TextUnformatted(config.UseCustomRelay ? url : "預設伺服器");
             ImGui.SameLine();
             DrawServerStatus(state);
         }
-        else ImGui.TextColored(WarnColor, "No address set");
+        else ImGui.TextColored(WarnColor, "尚未設定伺服器位址");
         ImGui.SameLine();
-        if (ImGui.Button("Change...")) plugin.OpenSettings();
-        if (ImGui.IsItemHovered()) ImGui.SetTooltip("Choose the server in Settings.");
+        if (ImGui.Button("變更…")) plugin.OpenSettings();
+        if (ImGui.IsItemHovered()) ImGui.SetTooltip("請在設定中選擇伺服器。");
         ImGui.SetCursorPosX(detailX);
         if (group is not null) DrawHostTarget(group);
-        else ImGui.TextDisabled(config.UseCustomRelay ? "Custom server" : DefaultRelay.Location);
+        else ImGui.TextDisabled(config.UseCustomRelay ? "自訂伺服器" : DefaultRelay.Location);
 
         if (!valid) return "Enter your server's address in Settings first.";
         if (!needsPassword || config.TokenForRelay(url).Length != 0) return null;
@@ -236,19 +236,19 @@ internal sealed class MultiplayerUi
         var joining = !mp.IsHost && !mp.EverHeardFromHost;
         if (mp.IsHostConnecting || joining)
         {
-            ImGui.TextUnformatted(mp.IsHostConnecting ? "Starting session..." : $"Joining {mp.SessionCode}: {JoinProgress()}");
+            ImGui.TextUnformatted(mp.IsHostConnecting ? "正在開房…" : $"正在加入 {mp.SessionCode}：{JoinProgress()}");
             ImGui.SameLine();
-            if (StripButton("Cancel")) LeaveSession();
+            if (StripButton("取消")) LeaveSession();
             return;
         }
 
         if (mp.IsHost)
         {
-            ImGui.TextUnformatted("Hosting");
+            ImGui.TextUnformatted("已開房");
             ImGui.SameLine();
             ImGui.TextColored(CodeColor, mp.SessionCode);
             ImGui.SameLine();
-            if (StripButton("Copy")) ImGui.SetClipboardText(mp.SessionCode);
+            if (StripButton("複製")) ImGui.SetClipboardText(mp.SessionCode);
             if (ImGui.IsItemHovered())
                 ImGui.SetTooltip(Plugin.Config.UseCustomRelay
                     ? "Copy the session code. Others join with it and your server's address."
@@ -256,7 +256,7 @@ internal sealed class MultiplayerUi
         }
         else
         {
-            ImGui.TextUnformatted($"Joined {mp.SessionCode} · host {mp.Session.NameOf(mp.Session.HostId)}");
+            ImGui.TextUnformatted($"已加入 {mp.SessionCode} · 房主 {mp.Session.NameOf(mp.Session.HostId)}");
         }
 
         ImGui.SameLine();
@@ -341,7 +341,7 @@ internal sealed class MultiplayerUi
         if (!mp.IsHost)
         {
             ImGui.BeginDisabled();
-            ImGui.Button("Waiting for host###start", size);
+            ImGui.Button("等待房主###start", size);
             ImGui.EndDisabled();
             return;
         }
@@ -363,7 +363,7 @@ internal sealed class MultiplayerUi
         if (mp.IsHostConnecting) return;
         if (!mp.IsHost && !mp.EverHeardFromHost)
         {
-            if (mp.ConnectionError is { } joinError) ImGui.TextColored(WarnColor, $"Last attempt: {joinError}");
+            if (mp.ConnectionError is { } joinError) ImGui.TextColored(WarnColor, $"上次嘗試：{joinError}");
             return;
         }
 
@@ -372,7 +372,7 @@ internal sealed class MultiplayerUi
             ImGui.TextColored(mp.IsReconnecting ? WarnColor : BadColor, mp.IsReconnecting
                 ? $"⚠ Reconnecting to the server... (attempt {mp.ReconnectAttempt})"
                 : "⚠ Not connected to the server.");
-            if (mp.ConnectionError is { } err) ImGui.TextColored(BadColor, $"Last error: {err}");
+            if (mp.ConnectionError is { } err) ImGui.TextColored(BadColor, $"上次錯誤：{err}");
         }
 
         // Shown with both checksums rather than as a silently rejected Claim.
@@ -387,9 +387,9 @@ internal sealed class MultiplayerUi
         if (mp.IsHost)
         {
             if (mp.IsStartCheckPending)
-                ImGui.TextColored(CodeColor, "Checking everyone's ready...");
+                ImGui.TextColored(CodeColor, "正在確認全員是否就緒…");
             else if (mp.StartWaitingOn is { } waitingOn)
-                ImGui.TextColored(CodeColor, $"Waiting for {waitingOn} to settle...");
+                ImGui.TextColored(CodeColor, $"正在等待 {waitingOn} 就緒…");
             else if (mp.StartCheckFailureReason is { } startFail)
                 ImGui.TextColored(BadColor, startFail);
             else if (mp.IsConnected && StartBlockedReason(selection) is { } blocked && !mp.Session.Started)
@@ -397,7 +397,7 @@ internal sealed class MultiplayerUi
             else if (OwnStartRefusal() is { } own)
                 ImGui.TextColored(WarnColor, own);
             else if (mp.RunEndReason is { } runEnd)
-                ImGui.TextColored(WarnColor, $"Last run ended: {runEnd}");
+                ImGui.TextColored(WarnColor, $"上次練習結束：{runEnd}");
         }
         else if (OwnStartRefusal() is { } own)
         {
@@ -405,7 +405,7 @@ internal sealed class MultiplayerUi
         }
         else if (mp.RunEndReason is { } runEnd)
         {
-            ImGui.TextColored(WarnColor, $"Last run ended: {runEnd}");
+            ImGui.TextColored(WarnColor, $"上次練習結束：{runEnd}");
         }
     }
 
@@ -443,13 +443,13 @@ internal sealed class MultiplayerUi
         if (!mp.IsHost)
         {
             var lines = mp.Session.ScenarioSettings;
-            ImGui.TextDisabled(lines.Count == 0 ? "Set by the host -- everything random." : "Set by the host:");
+            ImGui.TextDisabled(lines.Count == 0 ? "由房主設定，目前全部隨機。" : "由房主設定：");
             foreach (var line in lines) ImGui.BulletText(line);
             return;
         }
         if (!scenario.SupportsMultiplayer)
         {
-            ImGui.TextDisabled("This scenario doesn't support multiplayer.");
+            ImGui.TextDisabled("此關卡不支援多人練習。");
             return;
         }
         ImGui.BeginGroup();
@@ -471,22 +471,22 @@ internal sealed class MultiplayerUi
     {
         if (!scenario.HasPerPlayerSettings) return;
         ImGui.BeginDisabled(locked);
-        if (ImGui.Button("Assign specific mechanics to players")) ImGui.OpenPopup(MechanicsPopupId);
+        if (ImGui.Button("指定各玩家的機制分配")) ImGui.OpenPopup(MechanicsPopupId);
         ImGui.EndDisabled();
         if (ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
             ImGui.SetTooltip(locked
                 ? lockedReason
-                : $"Choose which mechanic each player gets in {scenario.Name}. Anyone left on Auto gets the fight's own roll.");
+                : $"在{MainWindow.ScenarioLabel(scenario)}指定各玩家的機制。「自動」會按關卡規則分配。");
 
         if (!ImGui.BeginPopup(MechanicsPopupId)) return;
-        ImGui.TextUnformatted($"{scenario.Name}: mechanics per player");
+        ImGui.TextUnformatted($"{MainWindow.ScenarioLabel(scenario)}：逐位玩家指定機制");
         ImGui.TextDisabled(PerRole.SeatsActive
-            ? "Pick a seat, then what that player gets. Anyone left on Auto gets the fight's own roll."
-            : "Yours only. Anything left on Auto gets the fight's own roll.");
+            ? "先選擇職位，再指定該玩家的機制。「自動」會按關卡規則分配。"
+            : "此處只設定你自己的機制。「自動」會按關卡規則分配。");
         ImGui.Separator();
         scenario.DrawPerPlayerSettings();
         ImGui.Separator();
-        if (ImGui.Button("Done")) ImGui.CloseCurrentPopup();
+        if (ImGui.Button("完成")) ImGui.CloseCurrentPopup();
         ImGui.EndPopup();
     }
 }

@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.Numerics;
+using AnoMech.Core.Game;
 using AnoMech.Core.Game.Ai;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
@@ -13,10 +14,10 @@ namespace AnoMech.Scenarios.Top.P3Monitors;
 // priority order: N1 north, N2 and N3 east of the centre for Omega's own pair, N4 and N5 south.
 // Omega's monitor on its left mirrors everything east-west. The macro's main line is TDH
 // (MT ST D1 D2 D3 D4 H1 H2); it also gives HTDH, with H1 first.
-public sealed class TopP3MonitorsJpAi(bool hFirst) : IScenarioAi<TopP3MonitorsState>
+public sealed class TopP3MonitorsJpAi(bool hFirst, bool moogle = false) : IScenarioAi<TopP3MonitorsState>
 {
-    public string Name => hFirst ? "JP · Lily Doll (HTDH)" : "JP · Lily Doll (TDH)";
-    public string? Group => "JP";
+    public string Name => moogle ? "莫古力（修改版）" : hFirst ? "JP · Lily Doll (HTDH)" : "JP · Lily Doll (TDH)";
+    public string? Group => moogle ? "CN" : "JP";
 
     private static readonly PartyRole[] Tdh =
     [
@@ -45,10 +46,21 @@ public sealed class TopP3MonitorsJpAi(bool hFirst) : IScenarioAi<TopP3MonitorsSt
     public void Run(TopP3MonitorsState state, SimWorld world)
     {
         var ai = new AiManager(world);
-        var priority = hFirst ? Htdh : Tdh;
+        var priority = hFirst || moogle ? Htdh : Tdh;
 
-        ai.Move(0.5f, () => AiMove.Create(priority.Select((_, i) => (Vector2?)new Vector2((i - 3.5f) * 1.2f, 4f)).ToArray())
-            .Assignments(priority));
+        if (moogle)
+        {
+            var d = TopZone.Instance.WaymarkPresets[0].Markers.Single(mark => mark.Slot == WaymarkSlot.D).Offset;
+            ai.Move(0.5f, () => AiMove.Create(priority.Select((_, i) =>
+                (Vector2?)new Vector2(d.X, d.Z + (i - 3.5f) * 1.2f)).ToArray())
+                .Assignments(priority), jitter: 0);
+        }
+        else
+        {
+            ai.Move(0.5f, () => AiMove.Create(priority.Select((_, i) =>
+                (Vector2?)new Vector2((i - 3.5f) * 1.2f, 4f)).ToArray())
+                .Assignments(priority));
+        }
 
         var mirror = state.BossRight ? 1f : -1f;
         var holders = priority.Where(state.HasMonitor).ToArray();

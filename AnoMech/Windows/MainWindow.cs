@@ -10,6 +10,9 @@ using Dalamud.Interface.Components;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Windowing;
 using AnoMech.Core.Map;
+using AnoMech.Scenarios.Top.P5Delta;
+using AnoMech.Scenarios.Top.P5Omega;
+using AnoMech.Scenarios.Top.P5Sigma;
 using AnoMech.Core;
 using AnoMech.Core.Game.Ai;
 using AnoMech.Core.Game.Party;
@@ -52,6 +55,58 @@ public unsafe class MainWindow : Window, IDisposable
     internal bool IsActuallyCollapsed { get; private set; }
     private float _windowChromeHeight;
     internal IScenario? SelectedScenario => _selectedScenario;
+
+    private static string ZoneLabel(string name) => name switch
+    {
+        "The Omega Protocol" => "絕境歐米茄驗證戰",
+        _ => name,
+    };
+
+    internal static string ScenarioLabel(IScenario scenario)
+    {
+        if (scenario.Phase.Zone.Name != "The Omega Protocol")
+            return scenario.DisplayName();
+
+        var name = scenario.Name switch
+        {
+            "Party Synergy" => "P2 連攜程式",
+            "Transition" => "P3 開場",
+            "Hello, World" => "P3 你好世界",
+            "Monitors" => "P3 小電視",
+            "Blue Screen" => "P4 波動砲",
+            "Delta" => "P5 一運（Delta）",
+            "Sigma" => "P5 二運（Sigma）",
+            "Omega" => "P5 三運（Omega）",
+            "Exasquares/WC2" => "P6 地火／波動砲 2",
+            "Alpha Omega" => "P6 阿爾法歐米茄",
+            "From Unlimited Wave Cannon 1" => "P6 從第一次無限波動砲開始",
+            "From Unlimited Wave Cannon 2" => "P6 從第二次無限波動砲開始",
+            "From Cosmo Meteor" => "P6 從宇宙隕石開始",
+            _ => scenario.DisplayName(),
+        };
+        return name;
+    }
+
+    private static bool IsTop(IScenario? scenario) => scenario?.Phase.Zone is AnoMech.Scenarios.Top.TopZone;
+
+    private string StratLabel(IScenarioAi strat)
+    {
+        if (!IsTop(_selectedScenario)) return strat.Name;
+        if (strat is TopP5DeltaMoogleAi) return "莫古力（修改版）";
+        return strat.Name switch
+        {
+            "Standard" => "標準打法",
+            "NA pf" => "北美招募打法",
+            "B站莫古力" => "莫古力",
+            "Tuufless (Elemental)" => "元素資料中心・Tuufless",
+            "JP · Lily Doll" => "日服・Lily Doll",
+            "JP · Lily Doll (HTDH)" => "日服・Lily Doll（H1 優先）",
+            "JP · Lily Doll (TDH)" => "日服・Lily Doll（坦克優先）",
+            "JP · Lily Doll (22.5°)" => "日服・Lily Doll（偏轉 22.5°）",
+            "JP · Lily Doll (Hamukatsu)" => "日服・Lily Doll（Hamukatsu）",
+            _ => strat.Name,
+        };
+    }
     private IScenario? _selectedScenario;
 
     internal ScenarioSelection? Selection => _selectedScenario is { } scenario
@@ -91,7 +146,7 @@ public unsafe class MainWindow : Window, IDisposable
     // Labels are the canonical raid role abbreviations: MT/OT tanks, H1/H2 healers
     // (H1 = regen), M1/M2 melee DPS, R1/R2 ranged DPS (R1 = phys).
     private static readonly string[] RoleLabels =
-        ["Auto", "MT", "OT", "H1", "H2", "M1", "M2", "R1", "R2"];
+        ["自動", "MT", "OT", "H1", "H2", "M1", "M2", "R1", "R2"];
 
 #if DEBUG
     private readonly DebugMenu debugMenu;
@@ -151,7 +206,7 @@ public unsafe class MainWindow : Window, IDisposable
             IconOffset = new Vector2(2f, 1f) * uiScale,
             Priority = 0,
             Click = _ => plugin.ToggleConfigUi(),
-            ShowTooltip = () => ImGui.SetTooltip("Settings"),
+            ShowTooltip = () => ImGui.SetTooltip("設定"),
         });
 #if DEBUG
         debugMenu = new DebugMenu(plugin);
@@ -317,10 +372,10 @@ public unsafe class MainWindow : Window, IDisposable
         var widest = 0f;
         foreach (var zone in Plugin.Game.Catalog.Zones)
         {
-            widest = Math.Max(widest, ImGui.CalcTextSize(zone.Name).X + style.IndentSpacing);
+            widest = Math.Max(widest, ImGui.CalcTextSize(ZoneLabel(zone.Name)).X + style.IndentSpacing);
             foreach (var phase in Plugin.Game.Catalog.PhasesOf(zone))
                 foreach (var scenario in Plugin.Game.Catalog.ScenariosOf(phase))
-                    widest = Math.Max(widest, ImGui.CalcTextSize(scenario.DisplayName()).X + style.IndentSpacing);
+                    widest = Math.Max(widest, ImGui.CalcTextSize(ScenarioLabel(scenario)).X + style.IndentSpacing);
         }
         var measured = widest
             + style.FramePadding.X * 2
@@ -336,7 +391,7 @@ public unsafe class MainWindow : Window, IDisposable
         // Switching scenarios inside a loaded zone skips the zone reload, so another zone's
         // scenario would run on the wrong territory.
         var lockedZone = Plugin.Game.World.Map.IsInInstance ? _selectedScenario?.Phase.Zone : null;
-        ImGui.TextUnformatted(lockedZone?.Name ?? "Scenarios");
+        ImGui.TextUnformatted(lockedZone is null ? "練習關卡" : ZoneLabel(lockedZone.Name));
         ImGui.Separator();
 
         if (lockedZone != null)
@@ -358,7 +413,7 @@ public unsafe class MainWindow : Window, IDisposable
                 containsSelection ? BlendColor(headerColor, SelectionColor, 0.58f) : headerColor);
             ImGui.PushStyleColor(ImGuiCol.HeaderHovered, containsSelection ? SelectionHoveredColor : HoverColor);
             ImGui.PushStyleColor(ImGuiCol.HeaderActive, SelectionActiveColor);
-            var open = ImGui.CollapsingHeader($"{zone.Name}###scenario-zone-{zone.GetType().FullName}");
+            var open = ImGui.CollapsingHeader($"{ZoneLabel(zone.Name)}###scenario-zone-{zone.GetType().FullName}");
             ImGui.PopStyleColor(3);
             if (containsSelection) DrawSelectionAccent();
             var sectionRight = ImGui.GetItemRectMax().X;
@@ -391,10 +446,10 @@ public unsafe class MainWindow : Window, IDisposable
                 ImGui.PushID(scenario.FullName());
                 var buttonWidth = sectionRight - ImGui.GetCursorScreenPos().X;
                 ImGui.BeginDisabled(mpUnsupported || guest);
-                var clicked = ImGui.Button(scenario.DisplayName(), new Vector2(buttonWidth, 0));
+                var clicked = ImGui.Button(ScenarioLabel(scenario), new Vector2(buttonWidth, 0));
                 ImGui.EndDisabled();
                 if ((mpUnsupported || guest) && ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
-                    ImGui.SetTooltip(guest ? "The host picks the scenario." : "This scenario doesn't support multiplayer.");
+                    ImGui.SetTooltip(guest ? "由房主選擇關卡。" : "此關卡不支援多人練習。");
                 if (selected)
                 {
                     DrawSelectionAccent();
@@ -440,6 +495,18 @@ public unsafe class MainWindow : Window, IDisposable
             _selectedWaymark = 0;
         // Restore the last region picked for this scenario; ReconcileStrat snaps null to its first region.
         _selectedStratGroup = _stratGroupMemory.GetValueOrDefault(scenario);
+        if (_selectedStratGroup is null)
+        {
+            var strats = scenario.AiStrats;
+            for (var i = 0; i < strats.Count; i++)
+            {
+                var strat = strats[i];
+                if (strat is not (TopP5DeltaMoogleAi or TopP5SigmaMoogleAi or TopP5OmegaMoogleAi)) continue;
+                _selectedStrat = i;
+                _selectedStratGroup = strat.Group;
+                break;
+            }
+        }
         ReconcileStrat();
 
         if (persist)
@@ -449,7 +516,7 @@ public unsafe class MainWindow : Window, IDisposable
         }
     }
 
-    private const string MpDisabledReason = "Disabled in a multiplayer session.";
+    private const string MpDisabledReason = "多人練習中無法使用。";
 
     // Distinct, ordered region labels from the strats' IScenarioAi.Group; empty = ungrouped.
     private static IReadOnlyList<string> StratGroups(IScenario scenario)
@@ -467,7 +534,7 @@ public unsafe class MainWindow : Window, IDisposable
         {
             DrawScenarioPanelToggle();
             ImGui.SameLine();
-            ImGui.TextDisabled("Select a scenario");
+            ImGui.TextDisabled("選擇練習關卡");
             if (inSession) DrawSession();
             else DrawMultiplayerButton();
             return;
@@ -509,20 +576,20 @@ public unsafe class MainWindow : Window, IDisposable
     private void DrawSeedControl()
     {
         ImGui.SetNextItemWidth(120f * ImGuiHelpers.GlobalScale);
-        ImGui.InputTextWithHint("Seed##run-seed", "random", ref _seedText, 16, ImGuiInputTextFlags.CharsDecimal);
+        ImGui.InputTextWithHint("種子碼##run-seed", "隨機", ref _seedText, 16, ImGuiInputTextFlags.CharsDecimal);
         if (_seedText.Length > 0)
         {
             ImGui.SameLine();
-            if (ImGui.SmallButton("Clear##run-seed")) _seedText = "";
+            if (ImGui.SmallButton("清除##run-seed")) _seedText = "";
         }
 
         // The world keeps its last run's Rng until the next start reseeds it.
         var lastText = Plugin.Game.World.Rng.Seed.ToString(CultureInfo.InvariantCulture);
-        ImGui.TextUnformatted($"Last seed: {lastText}");
+        ImGui.TextUnformatted($"上次種子碼：{lastText}");
         ImGui.SameLine();
-        if (ImGui.SmallButton("Reuse##last-seed")) _seedText = lastText;
+        if (ImGui.SmallButton("沿用##last-seed")) _seedText = lastText;
         ImGui.SameLine();
-        if (ImGui.SmallButton("Copy##last-seed")) ImGui.SetClipboardText(lastText);
+        if (ImGui.SmallButton("複製##last-seed")) ImGui.SetClipboardText(lastText);
         ImGui.Separator();
     }
 
@@ -535,14 +602,14 @@ public unsafe class MainWindow : Window, IDisposable
         {
             var botControlled = mp.DebugBotControlled;
             ImGui.BeginDisabled(mp.Session.Started);
-            if (ImGui.Checkbox("Bot controls player##bot-controls-player", ref botControlled))
+            if (ImGui.Checkbox("AI 代操玩家角色##bot-controls-player", ref botControlled))
                 mp.SetDebugBotControlled(botControlled);
             ImGui.EndDisabled();
         }
         else
         {
             var enabled = DebugBotControl.Enabled;
-            if (ImGui.Checkbox("Bot controls player##bot-controls-player", ref enabled))
+            if (ImGui.Checkbox("AI 代操玩家角色##bot-controls-player", ref enabled))
                 DebugBotControl.Enabled = enabled;
         }
         if (ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
@@ -593,7 +660,7 @@ public unsafe class MainWindow : Window, IDisposable
         var hasSetup = !inSession || HasStratChoice(scenario) || HasWaymarkChoice(scenario);
         if (hasSetup)
         {
-            if (ImGui.TreeNodeEx("Setup###scenario-setup-v3",
+            if (ImGui.TreeNodeEx("練習設定###scenario-setup-v3",
                     ImGuiTreeNodeFlags.DefaultOpen | ImGuiTreeNodeFlags.FramePadding))
             {
                 if (SettingsGrid.Begin("##scenario-setup-grid"))
@@ -603,12 +670,20 @@ public unsafe class MainWindow : Window, IDisposable
                     DrawWaymarkSelector();
                     SettingsGrid.End();
                 }
+                if (!inSession)
+                {
+                    var autoMove = DebugBotControl.AutoMovePlayer;
+                    if (ImGui.Checkbox("玩家角色自動走位", ref autoMove))
+                        DebugBotControl.AutoMovePlayer = autoMove;
+                    if (ImGui.IsItemHovered())
+                        ImGui.SetTooltip("練習時讓角色依所選打法移動及轉向，技能仍由你操作。");
+                }
                 ImGui.TreePop();
             }
             ImGui.Spacing();
         }
 
-        if (ImGui.TreeNodeEx("Scenario settings###scenario-config-v3",
+        if (ImGui.TreeNodeEx("機制設定###scenario-config-v3",
                 ImGuiTreeNodeFlags.FramePadding))
         {
             if (inSession)
@@ -623,7 +698,7 @@ public unsafe class MainWindow : Window, IDisposable
 
 #if DEBUG
         ImGui.Spacing();
-        if (ImGui.TreeNodeEx("Debug###debug-v3",
+        if (ImGui.TreeNodeEx("除錯###debug-v3",
                 ImGuiTreeNodeFlags.FramePadding))
         {
             DrawSeedControl();
@@ -649,9 +724,9 @@ public unsafe class MainWindow : Window, IDisposable
 
         DrawScenarioPanelToggle();
         ImGui.SameLine();
-        ImGui.TextDisabled($"{scenario.Phase.Zone.Name} —");
+        ImGui.TextDisabled($"{ZoneLabel(scenario.Phase.Zone.Name)} —");
         ImGui.SameLine(0f, 4f * uiScale);
-        ImGui.TextUnformatted(scenario.DisplayName());
+        ImGui.TextUnformatted(ScenarioLabel(scenario));
         DrawRunStatus(game);
 
         var dividerColor = StyleColor(ImGuiCol.TextDisabled);
@@ -683,18 +758,18 @@ public unsafe class MainWindow : Window, IDisposable
     // The live run's state, else how the selected scenario's last run ended.
     private (string Label, Vector4 Color) RunStatus(AnoMech.Core.Game.Game game)
     {
-        var idle = ("Idle", StyleColor(ImGuiCol.TextDisabled));
-        if (game.LastRun is not { } run) return RunActive ? ("Running", RunningColor) : idle;
+        var idle = ("待機", StyleColor(ImGuiCol.TextDisabled));
+        if (game.LastRun is not { } run) return RunActive ? ("練習中", RunningColor) : idle;
         if (run.Ended && run.Scenario != _selectedScenario) return idle;
         var status = run.Status;
-        if (IsFailed(status)) return ("Failed", FailedColor);
+        if (IsFailed(status)) return ("失敗", FailedColor);
         return status switch
         {
-            SessionStatus.Succeeded => ("Cleared", RunningColor),
-            SessionStatus.CompletedWithMistake => ("Cleared with mistakes", MistakeColor),
-            _ when run.Ended => ("Stopped", StyleColor(ImGuiCol.TextDisabled)),
-            SessionStatus.RunningWithMistake => ("Running with mistakes", MistakeColor),
-            _ => ("Running", RunningColor),
+            SessionStatus.Succeeded => ("通過", RunningColor),
+            SessionStatus.CompletedWithMistake => ("通過（有失誤）", MistakeColor),
+            _ when run.Ended => ("已停止", StyleColor(ImGuiCol.TextDisabled)),
+            SessionStatus.RunningWithMistake => ("練習中（有失誤）", MistakeColor),
+            _ => ("練習中", RunningColor),
         };
     }
 
@@ -758,7 +833,7 @@ public unsafe class MainWindow : Window, IDisposable
             DrawStartButton(game, actionSize);
         else if (RunActive)
         {
-            if (DrawSemanticButton("Stop", actionSize, StopColor))
+            if (DrawSemanticButton("停止", actionSize, StopColor))
                 plugin.Runs.Reset();
         }
         else
@@ -767,16 +842,16 @@ public unsafe class MainWindow : Window, IDisposable
         if (!inSession && RunLive(game))
         {
             ImGui.SameLine();
-            if (DrawSemanticButton("Stop###stop", actionSize, StopRunColor))
+            if (DrawSemanticButton("停止###stop", actionSize, StopRunColor))
                 plugin.Runs.Reset();
         }
         else if (game.World.Map.IsInInstance)
         {
             ImGui.SameLine();
-            if (DrawSemanticButton(inSession ? "Return to inn###leave-instance" : "Leave###leave-instance", actionSize, StopColor))
+            if (DrawSemanticButton(inSession ? "返回旅館###leave-instance" : "離開###leave-instance", actionSize, StopColor))
                 plugin.Runs.Leave();
             if (inSession && ImGui.IsItemHovered())
-                ImGui.SetTooltip("Takes the whole party back to the inn. Everyone stays in the session.");
+                ImGui.SetTooltip("全隊返回旅館，並留在同一個房間。");
         }
         else if (!inSession && !RunActive)
         {
@@ -796,7 +871,7 @@ public unsafe class MainWindow : Window, IDisposable
 #if DEBUG
         if (!ZoneControl.IsInInn() || Plugin.Game.World.Map.IsInInstance) return;
         ImGui.SameLine();
-        if (ImGui.Button("Multiplayer", size)) _showMultiplayerSetup = true;
+        if (ImGui.Button("多人練習", size)) _showMultiplayerSetup = true;
 #endif
     }
 
@@ -809,7 +884,7 @@ public unsafe class MainWindow : Window, IDisposable
         var selection = Selection;
         var refusal = plugin.Runs.StartRefusal(selection, solo);
         var restart = game.ActiveScenario is { } active && active == _selectedScenario;
-        var label = plugin.Runs.StartWaitingOn != null ? "Waiting to start..." : restart ? "Restart" : "Start";
+        var label = plugin.Runs.StartWaitingOn != null ? "等待開始…" : restart ? "重新開始" : "開始";
         ImGui.BeginDisabled(refusal != null);
         if (DrawSemanticButton($"{label}###start", size, StartColor))
             plugin.Runs.Start(selection, solo);
@@ -878,7 +953,7 @@ public unsafe class MainWindow : Window, IDisposable
         if (!_selectedScenario!.SupportsSolo) return;
         var running = RunLive(game);
         ImGui.BeginDisabled(running);
-        ImGui.Checkbox("Solo", ref _soloMode);
+        ImGui.Checkbox("單人模式", ref _soloMode);
         ImGui.EndDisabled();
         if (ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
             ImGui.SetTooltip(running
@@ -894,7 +969,7 @@ public unsafe class MainWindow : Window, IDisposable
         if (mpActive) game.GodMode = false;
         ImGui.BeginDisabled(mpActive);
         var god = game.GodMode;
-        if (ImGui.Checkbox("God mode", ref god)) game.GodMode = god;
+        if (ImGui.Checkbox("無敵模式", ref god)) game.GodMode = god;
         ImGui.EndDisabled();
         if (mpActive && ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
             ImGui.SetTooltip(MpDisabledReason);
@@ -903,7 +978,7 @@ public unsafe class MainWindow : Window, IDisposable
         if (mpActive) practice.AutoRestart = false;
         ImGui.BeginDisabled(mpActive);
         var autoRestart = practice.AutoRestart;
-        if (ImGui.Checkbox("Auto-restart", ref autoRestart)) practice.AutoRestart = autoRestart;
+        if (ImGui.Checkbox("自動重來", ref autoRestart)) practice.AutoRestart = autoRestart;
         ImGui.EndDisabled();
         if (ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
             ImGui.SetTooltip(mpActive
@@ -912,7 +987,7 @@ public unsafe class MainWindow : Window, IDisposable
                     ? "Restart the same scenario immediately after a successful run. A failed run turns this back off."
                     : "Restart the same scenario after every run, failed or not (Settings: Disable auto-restart on failure is off).");
         ImGui.SameLine();
-        ImGui.TextDisabled($"Streak: {practice.Streak}");
+        ImGui.TextDisabled($"連續通過：{practice.Streak}");
     }
 
     // Drawn below the strat picker for scenarios that declare WaymarkPresets. _selectedWaymark
@@ -926,9 +1001,10 @@ public unsafe class MainWindow : Window, IDisposable
         if (_selectedWaymark < 0 || _selectedWaymark >= presets.Count) _selectedWaymark = 0;
 
         var labels = new string[presets.Count];
-        for (var i = 0; i < presets.Count; i++) labels[i] = presets[i].Name;
+        for (var i = 0; i < presets.Count; i++)
+            labels[i] = IsTop(_selectedScenario) && presets[i].Name == "Ring" ? "環形場標" : presets[i].Name;
 
-        SettingsGrid.Row("Waymarks:");
+        SettingsGrid.Row("場標");
         ImGui.SetNextItemWidth(SetupDropdownWidth * ImGuiHelpers.GlobalScale);
         if (ImGui.Combo("##waymarks", ref _selectedWaymark, labels, labels.Length))
         {
@@ -941,9 +1017,12 @@ public unsafe class MainWindow : Window, IDisposable
     private void DrawRoleSelector()
     {
         var idx = _roleOverride is { } role ? (int)role + 1 : 0;
-        SettingsGrid.Row("Role:");
+        SettingsGrid.Row("職位");
         ImGui.SetNextItemWidth(SetupDropdownWidth * ImGuiHelpers.GlobalScale);
-        if (ImGui.Combo("##role", ref idx, RoleLabels, RoleLabels.Length))
+        var labels = IsTop(_selectedScenario)
+            ? new[] { "自動", "主坦 MT", "副坦 ST", "補師 H1", "補師 H2", "近戰 D1", "近戰 D2", "遠敏 D3", "法系 D4" }
+            : RoleLabels;
+        if (ImGui.Combo("##role", ref idx, labels, labels.Length))
             _roleOverride = idx == 0 ? null : (PartyRole)(idx - 1);
     }
 
@@ -962,20 +1041,20 @@ public unsafe class MainWindow : Window, IDisposable
         else
         {
             var labels = new string[strats.Count];
-            for (var i = 0; i < strats.Count; i++) labels[i] = strats[i].Name;
-            SettingsGrid.Row("Strategy:");
+            for (var i = 0; i < strats.Count; i++) labels[i] = StratLabel(strats[i]);
+            SettingsGrid.Row("打法");
             ImGui.SetNextItemWidth(SetupDropdownWidth * ImGuiHelpers.GlobalScale);
             ImGui.Combo("##strat", ref _selectedStrat, labels, labels.Length);
         }
         ImGui.EndDisabled();
         if (mpGuest && ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
-            ImGui.SetTooltip("Only the host's selection is used in multiplayer.");
+            ImGui.SetTooltip("多人練習使用房主選擇的打法。");
     }
 
     // Region buttons + a region-filtered strat dropdown, over the pick ReconcileStrat keeps valid.
     private void DrawGroupedStratSelector(IReadOnlyList<IScenarioAi> strats, IReadOnlyList<string> groups)
     {
-        SettingsGrid.Row("Region:");
+        SettingsGrid.Row("地區");
         for (var i = 0; i < groups.Count; i++)
         {
             if (i > 0) ImGui.SameLine();
@@ -994,16 +1073,16 @@ public unsafe class MainWindow : Window, IDisposable
         }
 
         var filtered = RegionStrats(strats);
-        SettingsGrid.Row("Strategy:");
+        SettingsGrid.Row("打法");
         if (filtered.Count == 0)
         {
-            ImGui.TextDisabled("(no strats for this region yet)");
+            ImGui.TextDisabled("（此地區尚無打法）");
             return;
         }
 
         var localIdx = filtered.IndexOf(_selectedStrat);
         var labels = new string[filtered.Count];
-        for (var i = 0; i < filtered.Count; i++) labels[i] = strats[filtered[i]].Name;
+        for (var i = 0; i < filtered.Count; i++) labels[i] = StratLabel(strats[filtered[i]]);
         ImGui.SetNextItemWidth(SetupDropdownWidth * ImGuiHelpers.GlobalScale);
         if (ImGui.Combo("##strat", ref localIdx, labels, labels.Length))
             _selectedStrat = filtered[localIdx];
@@ -1030,7 +1109,7 @@ public unsafe class MainWindow : Window, IDisposable
     private void DrawLocationHint()
     {
         if (ZoneControl.IsInInn()) return;
-        ImGui.TextDisabled("Scenarios only run in an inn");
+        ImGui.TextDisabled("請在旅館內開始練習");
         ImGui.SameLine();
         ImGuiComponents.HelpMarker("Scenarios can only be started from an inn — return to one to run a scenario.");
     }

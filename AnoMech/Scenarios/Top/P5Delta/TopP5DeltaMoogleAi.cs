@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using System.Numerics;
 using AnoMech.Core.Game.Ai;
@@ -11,13 +12,21 @@ public sealed class TopP5DeltaMoogleAi : TopP5DeltaAi
 {
     public override string Name => "B站莫古力";
     public override string? Group => "CN";
+    protected override float TetherPrePositionAt => 10.2f;
+
+    private const float WaymarkRadius = 13.63f;
+    private const float NumberWaymarkOffset = WaymarkRadius * 0.70710678f;
+    private const float OuterBlueHalfSpacing = 2.8f;
 
     private int SafeSouth => state.SwivelCannonSide.Mul * (int)state.EyeSpawn.Mul;
     private bool OuterFistsSwap => state.FistColors[4] == state.FistColors[6];
 
     protected override IAiMove TetherPrePosition() => AiMove.Create(
-        new(6, -3), new(6, 3), new(10, -7), new(10, 7),
-        new(-4, -6), new(-4, 6), new(-9.5f, -10), new(-9.5f, 10))
+        // Relative to the eye: blue on the right, green on the left.
+        new(9.3f, -7.2f), new(9.3f, 7.2f),
+        new(13.8f, -OuterBlueHalfSpacing), new(13.8f, OuterBlueHalfSpacing),
+        new(-6.7f, -10.4f), new(-6.7f, 10.4f),
+        new(-13f, -10.4f), new(-13f, 10.4f))
         .Assignments(state.TetherOrder).ApplyPositions(AdjustEyePosition);
 
     protected override void Swap01(IAiRoles roles)
@@ -31,13 +40,27 @@ public sealed class TopP5DeltaMoogleAi : TopP5DeltaAi
     }
 
     protected override IAiMove FistResolveSlots() => AiMove.Create(
-        new(10, -3), new(10, 3), new(10, -7), new(10, 7),
+        null, null,
+        new(13.8f, -OuterBlueHalfSpacing), new(13.8f, OuterBlueHalfSpacing),
         new(-8.5f, -10), new(-8.5f, 10), new(-9.5f, -10), new(-9.5f, 10))
         .Assignments(state.TetherOrder).ApplySwaps(Swap01, Swap45).ApplyPositions(AdjustEyePosition);
 
-    protected override IAiMove TetherResolveStep() => AiMove.Create(
-        null, null, new(10, -3), new(10, 3), null, null, null, null)
+    protected override void ScheduleBlueTethers(AiManager ai)
+    {
+        // Only the outer pair moves before the tethers activate.
+        ai.Move(27f, BlueTetherBreakPositions, jitter: 0);
+        // The inner tether breaks at activation (28.1s). Pair the fists before the 30.1s snapshot.
+        ai.Move(28.8f, TetherResolveStep, jitter: 0);
+    }
+
+    private IAiMove BlueTetherBreakPositions() => AiMove.Create(
+        null, null,
+        new(10, -OuterBlueHalfSpacing), new(10, OuterBlueHalfSpacing), null, null, null, null)
         .Assignments(state.TetherOrder).ApplySwaps(Swap01).ApplyPositions(AdjustEyePosition);
+
+    protected override IAiMove TetherResolveStep() => AiMove.Create(
+        new(10, -3), new(10, 3), null, null, null, null, null, null)
+        .Assignments(state.TetherOrder).ApplyPositions(AdjustEyePosition);
 
     protected override IAiMove HyperPulseBaitArms() => AiMove.Create(
         new[] { 4, 5, 2, 3, 0, 1 }.Select(i => ArmUnitPlacements[i].MoveForward(.5f)
@@ -60,19 +83,42 @@ public sealed class TopP5DeltaMoogleAi : TopP5DeltaAi
     protected override IAiMove SwivelDodge()
     {
         var points = new Vector2?[8];
+        // Keep both unmarked blue-line players together at the safe rim.
+        var blueRim = Vector2.Normalize(new Vector2(10.25f, 13.4f * SafeSouth)) * (ArenaRadius - 0.5f);
         for (var i = 0; i < 4; i++)
-            points[i] = state.TetherOrder[i] == state.FarWorldRole ? new(0, 19 * SafeSouth)
-                : state.TetherOrder[i] == state.NearWorldRole ? new(0, 6 * SafeSouth) : new(9.5f, 17 * SafeSouth);
+            points[i] = state.TetherOrder[i] == state.FarWorldRole ? new(0, 17.5f * SafeSouth)
+                : state.TetherOrder[i] == state.NearWorldRole ? new(0, 6.5f * SafeSouth)
+                : blueRim;
         for (var i = 4; i < 6; i++)
-            points[i] = (i % 2 == 0 ? -1 : 1) == SafeSouth ? new(16, 10 * SafeSouth) : new(-19, SafeSouth);
-        points[6] = new(-9.5f, OuterFistsSwap ? 9.5f : -9.5f);
-        points[7] = new(-9.5f, OuterFistsSwap ? -9.5f : 9.5f);
+            points[i] = LongGreenPosition(i);
+        points[6] = new(-NumberWaymarkOffset, OuterFistsSwap ? NumberWaymarkOffset : -NumberWaymarkOffset);
+        points[7] = new(-NumberWaymarkOffset, OuterFistsSwap ? -NumberWaymarkOffset : NumberWaymarkOffset);
         return AiMove.Create(points).Assignments(state.TetherOrder).ApplyPositions(AdjustEyePosition);
     }
 
     protected override IAiMove RescueUnsafe() => AiMove.Single(
-        state.TetherOrder[(SafeSouth > 0) ^ OuterFistsSwap ? 6 : 7], new(-9.5f, 3.5f * SafeSouth))
+        state.TetherOrder[(SafeSouth > 0) ^ OuterFistsSwap ? 6 : 7],
+        Vector2.Normalize(new Vector2(-1, SafeSouth)) * (ArenaRadius - 0.75f))
         .ApplyPositions(AdjustEyePosition);
+
+    private Vector2 LongGreenPosition(int slot) => (slot == 4 ? -1 : 1) == SafeSouth
+        ? new(15, 10.5f * SafeSouth)
+        : new(-16.5f, 2 * SafeSouth);
+
+    protected override void ScheduleEnding(AiManager ai)
+    {
+        // Swivel Cannon damage lands around 54.2s; move only after the impact.
+        ai.Move(54.5f, StepIntoFormerCannonArea, jitter: 0);
+        base.ScheduleEnding(ai);
+    }
+
+    private IAiMove StepIntoFormerCannonArea()
+    {
+        var step = new Vector2(0, -SafeSouth);
+        return AiMove.Create(null, null, null, null,
+                LongGreenPosition(4) + step, LongGreenPosition(5) + step, null, null)
+            .Assignments(state.TetherOrder).ApplyPositions(AdjustEyePosition);
+    }
 
     protected override IAiMove ReturnToMiddle()
     {

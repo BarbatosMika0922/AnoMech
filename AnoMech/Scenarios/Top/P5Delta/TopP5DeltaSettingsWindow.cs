@@ -18,11 +18,11 @@ public sealed class TopP5DeltaSettingsWindow
 #if !DEBUG
         if (!solo)
         {
-            ImGui.TextDisabled("Everything here is per player -- use the button below.");
+            ImGui.TextDisabled("此處的機制可逐位玩家設定，請使用下方按鈕。");
             return;
         }
 #endif
-        if (ImGui.Button("Auto"))
+        if (ImGui.Button("自動"))
         {
             ResetFight();
             if (solo) ResetMine();
@@ -40,15 +40,15 @@ public sealed class TopP5DeltaSettingsWindow
 
     public void DrawPerPlayer()
     {
-        if (ImGui.Button("Auto")) ResetPerPlayer();
+        if (ImGui.Button("自動")) ResetPerPlayer();
         if (SettingsGrid.Begin("##p5deltaplayers"))
         {
             editingSeat = SettingsGrid.SeatRow("##deltaseat", editingSeat);
             DrawPlayerRows();
-            SettingsGrid.ForcedRecapRow("Tethers set:", Overrides.Tether);
-            SettingsGrid.ForcedRecapRow("Monitor set:", Overrides.Monitor);
-            SettingsGrid.ForcedRecapRow("Hello World set:", Overrides.HelloWorld);
-            SettingsGrid.ForcedRecapRow("Beyond Defence set:", Overrides.BeyondDefence);
+            SettingsGrid.ForcedRecapRow("已指定連線", Overrides.Tether);
+            SettingsGrid.ForcedRecapRow("已指定小電視", Overrides.Monitor);
+            SettingsGrid.ForcedRecapRow("已指定遠近傳遞", Overrides.HelloWorld);
+            SettingsGrid.ForcedRecapRow("已指定盾擊", Overrides.BeyondDefence);
             SettingsGrid.End();
         }
         SettingsGrid.ConflictRows(Overrides.Validate());
@@ -106,12 +106,12 @@ public sealed class TopP5DeltaSettingsWindow
         var mode = 0;
         if (Overrides.EyeSpawn == NorthSouth.North) mode = 1;
         if (Overrides.EyeSpawn == NorthSouth.South) mode = 2;
-        SettingsGrid.Row("Eye spawn:");
-        if (ImGui.RadioButton("Auto##eye",  mode == 0)) Overrides.EyeSpawn = null;
+        SettingsGrid.Row("眼睛出現位置");
+        if (ImGui.RadioButton("自動##eye",  mode == 0)) Overrides.EyeSpawn = null;
         ImGui.SameLine();
-        if (ImGui.RadioButton("North##eye", mode == 1)) Overrides.EyeSpawn = NorthSouth.North;
+        if (ImGui.RadioButton("北##eye", mode == 1)) Overrides.EyeSpawn = NorthSouth.North;
         ImGui.SameLine();
-        if (ImGui.RadioButton("South##eye", mode == 2)) Overrides.EyeSpawn = NorthSouth.South;
+        if (ImGui.RadioButton("南##eye", mode == 2)) Overrides.EyeSpawn = NorthSouth.South;
     }
 
     private void DrawSwivelCannon()
@@ -119,68 +119,78 @@ public sealed class TopP5DeltaSettingsWindow
         var mode = Overrides.SwivelCannonSide == null ? 0
             : Overrides.SwivelCannonSide == Side.Left ? 1
             : 2;
-        SettingsGrid.Row("Swivel Cannon:");
-        if (ImGui.RadioButton("Auto##swivel",  mode == 0)) Overrides.SwivelCannonSide = null;
+        SettingsGrid.Row("迴旋砲方向");
+        if (ImGui.RadioButton("自動##swivel",  mode == 0)) Overrides.SwivelCannonSide = null;
         ImGui.SameLine();
-        if (ImGui.RadioButton("Left##swivel",  mode == 1)) Overrides.SwivelCannonSide = Side.Left;
+        if (ImGui.RadioButton("左##swivel",  mode == 1)) Overrides.SwivelCannonSide = Side.Left;
         ImGui.SameLine();
-        if (ImGui.RadioButton("Right##swivel", mode == 2)) Overrides.SwivelCannonSide = Side.Right;
+        if (ImGui.RadioButton("右##swivel", mode == 2)) Overrides.SwivelCannonSide = Side.Right;
     }
 #endif
 
     private void DrawTetherAssignment()
     {
         var t = Overrides.Tether.Effective(editingSeat);
-        SettingsGrid.PlayerRow("tether:");
-        if (ImGui.RadioButton("Auto##tether",        t == null))                             SetTether(null);
+        SettingsGrid.PlayerRow("連線");
+        if (ImGui.RadioButton("自動##tether",        t == null))                             SetTether(null);
+        if (ImGui.RadioButton("遠線（任意）##tether",   t == PlayerTetherAssignment.CloseAny))   SetTether(PlayerTetherAssignment.CloseAny);
         ImGui.SameLine();
-        if (ImGui.RadioButton("Close any##tether",   t == PlayerTetherAssignment.CloseAny))   SetTether(PlayerTetherAssignment.CloseAny);
+        if (ImGui.RadioButton("遠線內側##tether", t == PlayerTetherAssignment.CloseInner)) SetTether(PlayerTetherAssignment.CloseInner);
         ImGui.SameLine();
-        if (ImGui.RadioButton("Close inner##tether", t == PlayerTetherAssignment.CloseInner)) SetTether(PlayerTetherAssignment.CloseInner);
+        if (ImGui.RadioButton("遠線外側##tether", t == PlayerTetherAssignment.CloseOuter)) SetTether(PlayerTetherAssignment.CloseOuter);
+        if (ImGui.RadioButton("近線（任意）##tether",     t == PlayerTetherAssignment.FarAny))     SetTether(PlayerTetherAssignment.FarAny);
         ImGui.SameLine();
-        if (ImGui.RadioButton("Close outer##tether", t == PlayerTetherAssignment.CloseOuter)) SetTether(PlayerTetherAssignment.CloseOuter);
-        // Second row: drop the leading SameLine so the Far options wrap within the cell.
-        if (ImGui.RadioButton("Far any##tether",     t == PlayerTetherAssignment.FarAny))     SetTether(PlayerTetherAssignment.FarAny);
+        if (ImGui.RadioButton("近線內側##tether",   t == PlayerTetherAssignment.FarInner))   SetTether(PlayerTetherAssignment.FarInner);
         ImGui.SameLine();
-        if (ImGui.RadioButton("Far inner##tether",   t == PlayerTetherAssignment.FarInner))   SetTether(PlayerTetherAssignment.FarInner);
-        ImGui.SameLine();
-        if (ImGui.RadioButton("Far outer##tether",   t == PlayerTetherAssignment.FarOuter))   SetTether(PlayerTetherAssignment.FarOuter);
+        if (ImGui.RadioButton("近線外側##tether",   t == PlayerTetherAssignment.FarOuter))   SetTether(PlayerTetherAssignment.FarOuter);
     }
 
-    private void SetTether(PlayerTetherAssignment? value) => Overrides.Tether.Set(editingSeat, value);
+    private void SetTether(PlayerTetherAssignment? value)
+    {
+        Overrides.Tether.Set(editingSeat, value);
+        var nearLine = value is PlayerTetherAssignment.FarAny or PlayerTetherAssignment.FarInner or PlayerTetherAssignment.FarOuter;
+        if (nearLine)
+        {
+            if (Overrides.Monitor.Effective(editingSeat) == true) Overrides.Monitor.Set(editingSeat, null);
+            if (Overrides.HelloWorld.Effective(editingSeat) is HelloWorldOption.Near or HelloWorldOption.Far)
+                Overrides.HelloWorld.Set(editingSeat, null);
+        }
+        if ((nearLine || value == PlayerTetherAssignment.CloseOuter) && Overrides.BeyondDefence.Effective(editingSeat) == true)
+            Overrides.BeyondDefence.Set(editingSeat, null);
+    }
 
     private void DrawMonitor()
     {
         var m = Overrides.Monitor.Effective(editingSeat);
-        SettingsGrid.PlayerRow("monitor:");
-        if (ImGui.RadioButton("Auto##mon", m == null))  Overrides.Monitor.Set(editingSeat, null);
+        SettingsGrid.PlayerRow("小電視");
+        if (ImGui.RadioButton("自動##mon", m == null))  Overrides.Monitor.Set(editingSeat, null);
         ImGui.SameLine();
-        if (ImGui.RadioButton("Yes##mon",  m == true))  Overrides.Monitor.Set(editingSeat, true);
+        if (ImGui.RadioButton("是##mon",  m == true))  Overrides.Monitor.Set(editingSeat, true);
         ImGui.SameLine();
-        if (ImGui.RadioButton("No##mon",   m == false)) Overrides.Monitor.Set(editingSeat, false);
+        if (ImGui.RadioButton("否##mon",   m == false)) Overrides.Monitor.Set(editingSeat, false);
     }
 
     private void DrawHelloWorld()
     {
         var h = Overrides.HelloWorld.Effective(editingSeat);
-        SettingsGrid.PlayerRow("Hello World:");
-        if (ImGui.RadioButton("Auto##hw", h == null))                  Overrides.HelloWorld.Set(editingSeat, null);
+        SettingsGrid.PlayerRow("遠近傳遞");
+        if (ImGui.RadioButton("自動##hw", h == null))                  Overrides.HelloWorld.Set(editingSeat, null);
         ImGui.SameLine();
-        if (ImGui.RadioButton("Near##hw", h == HelloWorldOption.Near)) Overrides.HelloWorld.Set(editingSeat, HelloWorldOption.Near);
+        if (ImGui.RadioButton("近傳##hw", h == HelloWorldOption.Near)) Overrides.HelloWorld.Set(editingSeat, HelloWorldOption.Near);
         ImGui.SameLine();
-        if (ImGui.RadioButton("Far##hw",  h == HelloWorldOption.Far))  Overrides.HelloWorld.Set(editingSeat, HelloWorldOption.Far);
+        if (ImGui.RadioButton("遠傳##hw",  h == HelloWorldOption.Far))  Overrides.HelloWorld.Set(editingSeat, HelloWorldOption.Far);
         ImGui.SameLine();
-        if (ImGui.RadioButton("No##hw",   h == HelloWorldOption.No))   Overrides.HelloWorld.Set(editingSeat, HelloWorldOption.No);
+        if (ImGui.RadioButton("否##hw",   h == HelloWorldOption.No))   Overrides.HelloWorld.Set(editingSeat, HelloWorldOption.No);
     }
 
     private void DrawBeyondDefence()
     {
         var b = Overrides.BeyondDefence.Effective(editingSeat);
-        SettingsGrid.PlayerRow("Beyond Defence:");
-        if (ImGui.RadioButton("Auto##bd", b == null))  Overrides.BeyondDefence.Set(editingSeat, null);
+        SettingsGrid.PlayerRow("盾擊");
+        if (ImGui.RadioButton("自動##bd", b == null))  Overrides.BeyondDefence.Set(editingSeat, null);
         ImGui.SameLine();
-        if (ImGui.RadioButton("Yes##bd",  b == true))  Overrides.BeyondDefence.Set(editingSeat, true);
+        if (ImGui.RadioButton("是##bd",  b == true))  Overrides.BeyondDefence.Set(editingSeat, true);
         ImGui.SameLine();
-        if (ImGui.RadioButton("No##bd",   b == false)) Overrides.BeyondDefence.Set(editingSeat, false);
+        if (ImGui.RadioButton("否##bd",   b == false)) Overrides.BeyondDefence.Set(editingSeat, false);
     }
 }

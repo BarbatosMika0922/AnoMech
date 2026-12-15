@@ -14,7 +14,7 @@ public sealed class TopP2PartySynergySettingsWindow
     public void Draw()
     {
         var solo = !PerRole.SeatsActive;
-        if (ImGui.Button("Auto"))
+        if (ImGui.Button("自動"))
         {
             ResetAll();
             if (solo) ResetMine();
@@ -35,13 +35,13 @@ public sealed class TopP2PartySynergySettingsWindow
 
     public void DrawPerPlayer()
     {
-        if (ImGui.Button("Auto")) ResetPerPlayer();
+        if (ImGui.Button("自動")) ResetPerPlayer();
         if (SettingsGrid.Begin("##partysynergyplayers"))
         {
             editingSeat = SettingsGrid.SeatRow("##partysynergyseat", editingSeat);
             DrawPlayerRows();
-            SettingsGrid.ForcedRecapRow("Symbols set:", Overrides.Symbol);
-            SettingsGrid.ForcedRecapRow("Stacks set:", Overrides.Stack);
+            SettingsGrid.ForcedRecapRow("已指定圖形", Overrides.Symbol);
+            SettingsGrid.ForcedRecapRow("已指定分攤", Overrides.Stack);
             SettingsGrid.End();
         }
         SettingsGrid.ConflictRows(Overrides.Validate());
@@ -80,8 +80,8 @@ public sealed class TopP2PartySynergySettingsWindow
     private void DrawSymbol()
     {
         var s = Overrides.Symbol.Effective(editingSeat);
-        SettingsGrid.PlayerRow("symbol:");
-        if (ImGui.RadioButton("Auto##symbol", s == null)) Overrides.Symbol.Set(editingSeat, null);
+        SettingsGrid.PlayerRow("圖形");
+        if (ImGui.RadioButton("自動##symbol", s == null)) Overrides.Symbol.Set(editingSeat, null);
         foreach (var symbol in Enum.GetValues<PlaystationSymbol>())
         {
             ImGui.SameLine();
@@ -92,34 +92,34 @@ public sealed class TopP2PartySynergySettingsWindow
     private void DrawStack()
     {
         var s = Overrides.Stack.Effective(editingSeat);
-        SettingsGrid.PlayerRow("stack:");
-        if (ImGui.RadioButton("Auto##stack", s == null))  Overrides.Stack.Set(editingSeat, null);
+        SettingsGrid.PlayerRow("分攤");
+        if (ImGui.RadioButton("自動##stack", s == null))  Overrides.Stack.Set(editingSeat, null);
         ImGui.SameLine();
-        if (ImGui.RadioButton("Yes##stack",  s == true))  Overrides.Stack.Set(editingSeat, true);
+        if (ImGui.RadioButton("是##stack",  s == true))  Overrides.Stack.Set(editingSeat, true);
         ImGui.SameLine();
-        if (ImGui.RadioButton("No##stack",   s == false)) Overrides.Stack.Set(editingSeat, false);
+        if (ImGui.RadioButton("否##stack",   s == false)) Overrides.Stack.Set(editingSeat, false);
     }
 
 #if DEBUG
     private void DrawNewNorthA()
     {
-        SettingsGrid.Row("New north (A):");
-        if (ImGui.RadioButton("Auto##northA", Overrides.NewNorthA == null)) Overrides.NewNorthA = null;
+        SettingsGrid.Row("相對北 A");
+        if (ImGui.RadioButton("自動##northA", Overrides.NewNorthA == null)) Overrides.NewNorthA = null;
         foreach (var d in Direction.All)
         {
             ImGui.SameLine();
-            if (ImGui.RadioButton($"{d.Name()}##northA", Overrides.NewNorthA == d)) Overrides.NewNorthA = d;
+            if (ImGui.RadioButton($"{TopZone.DirectionLabels[d.Index()]}##northA", Overrides.NewNorthA == d)) Overrides.NewNorthA = d;
         }
     }
 
     private void DrawNewNorthB()
     {
-        SettingsGrid.Row("New north (B):");
-        if (ImGui.RadioButton("Auto##northB", Overrides.NewNorthB == null)) Overrides.NewNorthB = null;
+        SettingsGrid.Row("相對北 B");
+        if (ImGui.RadioButton("自動##northB", Overrides.NewNorthB == null)) Overrides.NewNorthB = null;
         foreach (var d in Direction.All)
         {
             ImGui.SameLine();
-            if (ImGui.RadioButton($"{d.Name()}##northB", Overrides.NewNorthB == d)) Overrides.NewNorthB = d;
+            if (ImGui.RadioButton($"{TopZone.DirectionLabels[d.Index()]}##northB", Overrides.NewNorthB == d)) Overrides.NewNorthB = d;
         }
     }
 #endif
@@ -127,33 +127,33 @@ public sealed class TopP2PartySynergySettingsWindow
     private void DrawGlitch()
     {
         var v = Overrides.Glitch;
-        SettingsGrid.Row("Glitch:");
-        if (ImGui.RadioButton("Auto##glitch", v == null))           Overrides.Glitch = null;
+        SettingsGrid.Row("故障類型");
+        if (ImGui.RadioButton("自動##glitch", v == null))           Overrides.Glitch = null;
         ImGui.SameLine();
-        if (ImGui.RadioButton("Mid##glitch",  v == GlitchType.Mid)) Overrides.Glitch = GlitchType.Mid;
+        if (ImGui.RadioButton("中距故障##glitch",  v == GlitchType.Mid)) Overrides.Glitch = GlitchType.Mid;
         ImGui.SameLine();
-        if (ImGui.RadioButton("Far##glitch",  v == GlitchType.Far)) Overrides.Glitch = GlitchType.Far;
+        if (ImGui.RadioButton("遠距故障##glitch",  v == GlitchType.Far)) Overrides.Glitch = GlitchType.Far;
     }
 
     private void DrawAttackM()
     {
         var v = Overrides.AttackM;
-        SettingsGrid.Row("Omega-M form:");
-        if (ImGui.RadioButton("Auto##atkM",   v == null))               Overrides.AttackM = null;
+        SettingsGrid.Row("歐米茄 M 型態");
+        if (ImGui.RadioButton("自動##atkM",   v == null))               Overrides.AttackM = null;
         ImGui.SameLine();
-        if (ImGui.RadioButton("Sword##atkM",  v == OmegaAttack.Sword))  Overrides.AttackM = OmegaAttack.Sword;
+        if (ImGui.RadioButton("劍##atkM",  v == OmegaAttack.Sword))  Overrides.AttackM = OmegaAttack.Sword;
         ImGui.SameLine();
-        if (ImGui.RadioButton("Shield##atkM", v == OmegaAttack.Shield)) Overrides.AttackM = OmegaAttack.Shield;
+        if (ImGui.RadioButton("盾##atkM", v == OmegaAttack.Shield)) Overrides.AttackM = OmegaAttack.Shield;
     }
 
     private void DrawAttackF()
     {
         var v = Overrides.AttackF;
-        SettingsGrid.Row("Omega-F form:");
-        if (ImGui.RadioButton("Auto##atkF",  v == null))              Overrides.AttackF = null;
+        SettingsGrid.Row("歐米茄 F 型態");
+        if (ImGui.RadioButton("自動##atkF",  v == null))              Overrides.AttackF = null;
         ImGui.SameLine();
-        if (ImGui.RadioButton("Staff##atkF", v == OmegaAttack.Staff)) Overrides.AttackF = OmegaAttack.Staff;
+        if (ImGui.RadioButton("法杖##atkF", v == OmegaAttack.Staff)) Overrides.AttackF = OmegaAttack.Staff;
         ImGui.SameLine();
-        if (ImGui.RadioButton("Legs##atkF",  v == OmegaAttack.Legs))  Overrides.AttackF = OmegaAttack.Legs;
+        if (ImGui.RadioButton("腿刃##atkF",  v == OmegaAttack.Legs))  Overrides.AttackF = OmegaAttack.Legs;
     }
 }

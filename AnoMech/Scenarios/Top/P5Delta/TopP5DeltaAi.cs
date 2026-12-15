@@ -21,6 +21,7 @@ public class TopP5DeltaAi : IScenarioAi<TopP5DeltaState>
 
     public virtual string Name => "Standard";
     public virtual string? Group => "NA";
+    protected virtual float TetherPrePositionAt => 13f;
 
     protected TopP5DeltaState state = null!;
 
@@ -29,9 +30,9 @@ public class TopP5DeltaAi : IScenarioAi<TopP5DeltaState>
         state = s;
         var ai = new AiManager(world);
         ai.Move(0.5f, InitialPositions);
-        ai.Move(13f, TetherPrePosition);
+        ai.Move(TetherPrePositionAt, TetherPrePosition);
         ai.Move(21f, FistResolveSlots);
-        ai.Move(28.8f, TetherResolveStep);
+        ScheduleBlueTethers(ai);
         ai.Move(31.2f, HyperPulseBaitArms);
         ai.Move(36.2f, HyperPulseDodge, 0);
         ai.Move(38.4f, MonitorPositions);
@@ -47,6 +48,8 @@ public class TopP5DeltaAi : IScenarioAi<TopP5DeltaState>
         ai.Move(56.5f, TankForward);
         ai.Move(61.0f, BreakLastTether);
     }
+
+    protected virtual void ScheduleBlueTethers(AiManager ai) => ai.Move(28.8f, TetherResolveStep);
 
     protected virtual void Swap01(IAiRoles s)
     {

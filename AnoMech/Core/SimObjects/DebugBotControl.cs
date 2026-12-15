@@ -7,4 +7,8 @@ namespace AnoMech.Core.SimObjects;
 internal static class DebugBotControl
 {
     public static bool Enabled { get; set; }
+    public static bool AutoMovePlayer { get; set; }
+
+    public static bool MovementEnabled =>
+        Enabled || (AutoMovePlayer && Plugin.Multiplayer?.SessionCode is null);
 }

@@ -10,6 +10,8 @@ namespace AnoMech.Scenarios.Top;
 public sealed class TopZone : IZone
 {
     public static readonly TopZone Instance = new();
+    internal static IReadOnlyList<string> DirectionLabels { get; } =
+        ["北", "東北", "東", "東南", "南", "西南", "西", "西北"];
     public static readonly Phase P2 = new(Instance, "P2", 78, BgmId.TopP2,
         arenaMapEffectOverrides: new Dictionary<byte, ushort> { [0x0A] = 1 });
     // UNVERIFIED: P3's own weather; it borrows P2's and the scenario's MapEffects turn the floor into

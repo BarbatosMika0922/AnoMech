@@ -16,7 +16,7 @@ public class ConfigWindow : Window, IDisposable
     private string relayPassword;
     private bool askedForLocations;
 
-    public ConfigWindow(Plugin plugin) : base("AnoMechTW Settings###AnoMechConfig")
+    public ConfigWindow(Plugin plugin) : base("AnoMechTW 設定###AnoMechConfig")
     {
         Flags = ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoCollapse | ImGuiWindowFlags.NoScrollbar |
                 ImGuiWindowFlags.NoScrollWithMouse | ImGuiWindowFlags.AlwaysAutoResize;
@@ -36,21 +36,21 @@ public class ConfigWindow : Window, IDisposable
     public override void Draw()
     {
         var onInn = configuration.OpenSimMenuOnInn;
-        if (ImGui.Checkbox("Open Sim Menu when entering Inn", ref onInn))
+        if (ImGui.Checkbox("進入旅館時開啟練習選單", ref onInn))
         {
             configuration.OpenSimMenuOnInn = onInn;
             configuration.Save();
         }
 
         var suppressBgm = configuration.SuppressBgm;
-        if (ImGui.Checkbox("Suppress scenario BGM", ref suppressBgm))
+        if (ImGui.Checkbox("關閉練習背景音樂", ref suppressBgm))
         {
             configuration.SuppressBgm = suppressBgm;
             configuration.Save();
         }
 
         var autoDisable = configuration.AutoDisableAutoRestart;
-        if (ImGui.Checkbox("Disable auto-restart on failure", ref autoDisable))
+        if (ImGui.Checkbox("練習失敗時關閉自動重來", ref autoDisable))
         {
             configuration.AutoDisableAutoRestart = autoDisable;
             configuration.Save();
@@ -60,14 +60,14 @@ public class ConfigWindow : Window, IDisposable
             ImGui.SetTooltip("On: a failed run turns auto-restart off.\nOff: auto-restart stays on and restarts after a failed run too.");
 
         var resultMarks = configuration.EnableMechanicResultMarks;
-        if (ImGui.Checkbox("Show mechanic success/failure marks", ref resultMarks))
+        if (ImGui.Checkbox("顯示機制成功或失敗標記", ref resultMarks))
         {
             configuration.EnableMechanicResultMarks = resultMarks;
             configuration.Save();
         }
 
         var userActions = configuration.EnableUserActions;
-        if (ImGui.Checkbox("Resolve your own actions", ref userActions))
+        if (ImGui.Checkbox("啟用玩家技能判定", ref userActions))
         {
             configuration.EnableUserActions = userActions;
             configuration.Save();
@@ -79,14 +79,14 @@ public class ConfigWindow : Window, IDisposable
         {
             var threshold = configuration.CastInterruptThreshold;
             ImGui.SetNextItemWidth(90 * ImGuiHelpers.GlobalScale);
-            if (ImGui.InputFloat("Slidecast window (s)", ref threshold, 0.05f, 0.1f, "%.2f"))
+            if (ImGui.InputFloat("滑步容許時間（秒）", ref threshold, 0.05f, 0.1f, "%.2f"))
             {
                 configuration.CastInterruptThreshold = Math.Clamp(threshold, 0f, 5f);
                 configuration.Save();
             }
 
             var tankMitigation = configuration.EnableTankMitigation;
-            if (ImGui.Checkbox("Require tank mitigation", ref tankMitigation))
+            if (ImGui.Checkbox("檢查坦克減傷", ref tankMitigation))
             {
                 configuration.EnableTankMitigation = tankMitigation;
                 configuration.Save();
@@ -98,7 +98,7 @@ public class ConfigWindow : Window, IDisposable
         ImGui.Separator();
 
         var logging = configuration.EnableEventLogging;
-        if (ImGui.Checkbox("Enable event logging", ref logging))
+        if (ImGui.Checkbox("記錄練習事件", ref logging))
         {
             configuration.EnableEventLogging = logging;
             configuration.Save();
@@ -106,7 +106,7 @@ public class ConfigWindow : Window, IDisposable
             else Plugin.LogManager.Close();
         }
         ImGui.SameLine();
-        if (ImGui.Button("Open logs folder"))
+        if (ImGui.Button("開啟記錄資料夾"))
             Plugin.LogManager.OpenLogsFolder();
 
         ImGui.Separator();
@@ -116,7 +116,7 @@ public class ConfigWindow : Window, IDisposable
         ImGui.Separator();
 
         var safeMode = configuration.SafeMode;
-        if (ImGui.Checkbox("Safe mode (debug)", ref safeMode))
+        if (ImGui.Checkbox("安全模式（除錯）", ref safeMode))
         {
             configuration.SafeMode = safeMode;
             configuration.Save();
@@ -137,7 +137,7 @@ public class ConfigWindow : Window, IDisposable
 
     private void DrawMultiplayerServer()
     {
-        ImGui.TextUnformatted("Multiplayer server");
+        ImGui.TextUnformatted("多人連線伺服器");
         if (Plugin.Multiplayer.InSession)
             ImGui.TextDisabled("Changes apply the next time you host or join.");
 
@@ -151,7 +151,7 @@ public class ConfigWindow : Window, IDisposable
             !valid ? null : ask ? RelayServerStatus.Of(activeUrl) : RelayServerStatus.Known(activeUrl);
         var needsPassword = status?.RequiresPassword ?? false;
 
-        if (ImGui.RadioButton("Default server", !configuration.UseCustomRelay)) UseCustomRelay(false);
+        if (ImGui.RadioButton("預設伺服器", !configuration.UseCustomRelay)) UseCustomRelay(false);
         if (!configuration.UseCustomRelay)
         {
             if (status is { } defaultStatus)
@@ -166,7 +166,7 @@ public class ConfigWindow : Window, IDisposable
             ImGui.Unindent();
         }
 
-        if (ImGui.RadioButton("Custom server", configuration.UseCustomRelay)) UseCustomRelay(true);
+        if (ImGui.RadioButton("自訂伺服器", configuration.UseCustomRelay)) UseCustomRelay(true);
         if (!configuration.UseCustomRelay) return;
         if (status is { } customStatus)
         {
@@ -200,7 +200,7 @@ public class ConfigWindow : Window, IDisposable
         if (!RelayGroups.Known)
         {
             if (builtIn == null) return;
-            if (ImGui.Button("Connect to see available locations")) askedForLocations = true;
+            if (ImGui.Button("連線並查看可用地區")) askedForLocations = true;
             if (ImGui.IsItemHovered()) ImGui.SetTooltip("Asks the default server which locations it has.");
             return;
         }
@@ -216,10 +216,10 @@ public class ConfigWindow : Window, IDisposable
     private void DrawHostOn()
     {
         if (RelayGroups.Current is not { Members.Length: > 1 } group) return;
-        const string closest = "Closest (automatic)";
+        const string closest = "最近地區（自動）";
         var chosen = group.Members.FirstOrDefault(m => RelayGroups.SameServer(m.Url, configuration.HostRelayUrl));
         ImGui.AlignTextToFramePadding();
-        ImGui.TextUnformatted("Host on");
+        ImGui.TextUnformatted("主機地區");
         ImGui.SameLine();
         ImGui.SetNextItemWidth(240f * ImGuiHelpers.GlobalScale);
         if (ImGui.BeginCombo("##hostOn", chosen?.Location ?? closest))
