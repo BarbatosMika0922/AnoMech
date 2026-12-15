@@ -34,9 +34,8 @@ public class TopP5DeltaAi : IScenarioAi<TopP5DeltaState>
         ai.Move(21f, FistResolveSlots);
         ScheduleBlueTethers(ai);
         ai.Move(31.2f, HyperPulseBaitArms);
-        ai.Move(36.2f, HyperPulseDodge, 0);
-        ai.Move(38.4f, MonitorPositions);
-        ai.Move(40, MonitorAdjustment, 0);
+        ScheduleHyperPulseDodge(ai);
+        ScheduleMonitorPositions(ai);
         ai.Move(46f, SwivelDodge);
         ScheduleTetherBreak(ai);
         ScheduleEnding(ai);
@@ -50,6 +49,14 @@ public class TopP5DeltaAi : IScenarioAi<TopP5DeltaState>
     }
 
     protected virtual void ScheduleBlueTethers(AiManager ai) => ai.Move(28.8f, TetherResolveStep);
+
+    protected virtual void ScheduleHyperPulseDodge(AiManager ai) => ai.Move(36.2f, HyperPulseDodge, 0);
+
+    protected virtual void ScheduleMonitorPositions(AiManager ai)
+    {
+        ai.Move(38.4f, MonitorPositions);
+        ai.Move(40, MonitorAdjustment, 0);
+    }
 
     protected virtual void Swap01(IAiRoles s)
     {

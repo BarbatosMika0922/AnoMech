@@ -17,8 +17,12 @@ public sealed class TopP5DeltaMoogleAi : TopP5DeltaAi
     private const float WaymarkRadius = 13.63f;
     private const float NumberWaymarkOffset = WaymarkRadius * 0.70710678f;
     private const float OuterBlueHalfSpacing = 2.8f;
+    private const float FirstRingRadius = 6f;
+    private const float SecondRingRadius = 10f;
+    private Vector2 ShieldIsolationSpot => new(13f * state.EyeSpawn.Mul, 7.5f * MonitorSafeSouth);
 
     private int SafeSouth => state.SwivelCannonSide.Mul * (int)state.EyeSpawn.Mul;
+    private float MonitorSafeSouth => -state.OmegaMonitorSide.Mul * state.EyeSpawn.Mul;
     private bool OuterFistsSwap => state.FistColors[4] == state.FistColors[6];
 
     protected override IAiMove TetherPrePosition() => AiMove.Create(
@@ -68,17 +72,64 @@ public sealed class TopP5DeltaMoogleAi : TopP5DeltaAi
             .Prepend(new Vector2(0, 6)).Prepend(new Vector2(0, -6)).Cast<Vector2?>().ToArray())
         .Assignments(state.TetherOrder).ApplySwaps(Swap01, Swap45).ApplyPositions(AdjustEyePosition);
 
-    // As the standard dodge, with the last two mirrored across.
+    protected override void ScheduleHyperPulseDodge(AiManager ai)
+    {
+        base.ScheduleHyperPulseDodge(ai);
+        // Beyond Defense is cast at 35.7s and lands 0.76s later.
+        ai.Move(36.6f, InnerBlueWaymarks, jitter: 0, sprint: true);
+    }
+
+    private IAiMove InnerBlueWaymarks() => AiMove.Create(
+        new(0, -WaymarkRadius * state.EyeSpawn.Mul),
+        new(0, WaymarkRadius * state.EyeSpawn.Mul),
+        null, null, null, null, null, null)
+        .Assignments(state.TetherOrder);
+
     protected override IAiMove HyperPulseDodge()
     {
         var move = base.HyperPulseDodge();
         return AiMove.Create(Enumerable.Range(0, 8).Select(i =>
-            state.TetherOrder.Skip(6).Contains((PartyRole)i) ? move[i] * new Vector2(-1, 1) : move[i]).ToArray()).NaturalOrder();
+        {
+            var role = (PartyRole)i;
+            if (role == state.TetherOrder[0] || role == state.TetherOrder[1]) return null;
+            return state.TetherOrder.Skip(6).Contains(role) ? move[i] * new Vector2(-1, 1) : move[i];
+        }).ToArray()).NaturalOrder();
     }
 
     protected override IAiMove MonitorPositions() => AiMove.Create(
-        null, null, null, null, new(10, -12), new(10, 12), new(-10, -12), new(-10, 12))
+        null, null, null, null,
+        new(0, -WaymarkRadius * state.EyeSpawn.Mul),
+        new(0, WaymarkRadius * state.EyeSpawn.Mul),
+        new(-10, -12), new(-10, 12))
         .Assignments(state.TetherOrder).ApplySwaps(Swap45).ApplyPositions(AdjustEyePosition);
+
+    protected override void ScheduleMonitorPositions(AiManager ai)
+    {
+        ai.Move(38.4f, MonitorPositions);
+        var facing = -MathF.PI / 2f * MonitorSafeSouth * state.PlayerMonitorSide.Mul;
+        ai.Move(37.45f, PlayerMonitorPosition, jitter: 0, sprint: true, facing: facing);
+        ai.Move(37.6f, SeparateShieldTarget, jitter: 0, sprint: true);
+        ai.Move(38f, PilePitchStack, jitter: 0, sprint: true);
+    }
+
+    private IAiMove PlayerMonitorPosition() => AiMove.Single(state.PlayerMonitorRole,
+        state.BeyondDefenseTarget == state.PlayerMonitorRole
+            ? ShieldIsolationSpot
+            : new(0, SecondRingRadius * MonitorSafeSouth));
+
+    private IAiMove SeparateShieldTarget() =>
+        state.BeyondDefenseTarget is { } target && target != state.PlayerMonitorRole
+            ? AiMove.Single(target, ShieldIsolationSpot)
+            : AiMove.Create().NaturalOrder();
+
+    private IAiMove PilePitchStack()
+    {
+        var spot = new Vector2(0, FirstRingRadius * MonitorSafeSouth);
+        return AiMove.Create(state.TetherOrder.Select((role, slot) =>
+                slot < 4 && role != state.PlayerMonitorRole && role != state.BeyondDefenseTarget
+                    ? (Vector2?)spot : null).ToArray())
+            .Assignments(state.TetherOrder);
+    }
 
     protected override IAiMove SwivelDodge()
     {
