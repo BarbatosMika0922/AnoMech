@@ -17,8 +17,8 @@ public sealed class TopP5DeltaMoogleAi : TopP5DeltaAi
     private const float WaymarkRadius = 13.63f;
     private const float NumberWaymarkOffset = WaymarkRadius * 0.70710678f;
     private const float OuterBlueHalfSpacing = 2.8f;
-    private const float FirstRingRadius = 6f;
-    private const float SecondRingRadius = 10f;
+    private const float FirstRingRadius = 2.25f;
+    private const float SecondRingRadius = 5f;
     private Vector2 ShieldIsolationSpot => new(13f * state.EyeSpawn.Mul, 7.5f * MonitorSafeSouth);
 
     private int SafeSouth => state.SwivelCannonSide.Mul * (int)state.EyeSpawn.Mul;
@@ -80,8 +80,8 @@ public sealed class TopP5DeltaMoogleAi : TopP5DeltaAi
     }
 
     private IAiMove InnerBlueWaymarks() => AiMove.Create(
-        new(0, -WaymarkRadius * state.EyeSpawn.Mul),
-        new(0, WaymarkRadius * state.EyeSpawn.Mul),
+        new(0, -WaymarkRadius),
+        new(0, WaymarkRadius),
         null, null, null, null, null, null)
         .Assignments(state.TetherOrder);
 
@@ -98,8 +98,8 @@ public sealed class TopP5DeltaMoogleAi : TopP5DeltaAi
 
     protected override IAiMove MonitorPositions() => AiMove.Create(
         null, null, null, null,
-        new(0, -WaymarkRadius * state.EyeSpawn.Mul),
-        new(0, WaymarkRadius * state.EyeSpawn.Mul),
+        new(0, -WaymarkRadius),
+        new(0, WaymarkRadius),
         new(-10, -12), new(-10, 12))
         .Assignments(state.TetherOrder).ApplySwaps(Swap45).ApplyPositions(AdjustEyePosition);
 
@@ -119,7 +119,7 @@ public sealed class TopP5DeltaMoogleAi : TopP5DeltaAi
 
     private IAiMove SeparateShieldTarget() =>
         state.BeyondDefenseTarget is { } target && target != state.PlayerMonitorRole
-            ? AiMove.Single(target, ShieldIsolationSpot)
+            ? AiMove.Single(target, new(WaymarkRadius * state.EyeSpawn.Mul, 3f * MonitorSafeSouth))
             : AiMove.Create().NaturalOrder();
 
     private IAiMove PilePitchStack()
