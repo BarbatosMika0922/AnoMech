@@ -24,23 +24,35 @@ public sealed class TopP5SigmaMoogleAi : TopP5SigmaAi
         PartyRole.MeleeDpsB, PartyRole.PhysRangedDps, PartyRole.CasterDps, PartyRole.ShieldHealer,
     ];
 
+    private static readonly int[] LineupPairs = [2, 0, 3, 1];
+
     private static int PriorityIndex(PartyRole role) => Array.IndexOf(Priority, role);
 
     private PartyRole[] Pair(int index) => state.Order.List.Skip(index * 2).Take(2).OrderBy(PriorityIndex).ToArray();
 
     protected override IAiMove Lineup() => AiMove.Create(
-        new(-6, 6), new(-6, 8), new(-2, 6), new(-2, 8),
-        new(2, 6), new(2, 8), new(6, 6), new(6, 8))
-        .Assignments(Enumerable.Range(0, 4).SelectMany(Pair).ToArray())
+        new(-5.75f, -13.25f), new(-5.75f, -9.75f),
+        new(-2.5f, -13.25f), new(-2.5f, -9.75f),
+        new(1.75f, -13.25f), new(1.75f, -9.75f),
+        new(5.5f, -13.25f), new(5.5f, -9.75f))
+        // The lock-on pairs are stored as cross, square, circle, triangle.
+        .Assignments(LineupPairs.SelectMany(Pair).ToArray())
         .ApplyPositions(state.NewNorthA.Apply);
 
     protected override IReadOnlyList<PartyRole> WaveCannonAssignments()
     {
-        var full = Enumerable.Range(0, 4).Where(i => i != state.FirstMissing / 2 && i != state.SecondMissing / 2).ToArray();
-        var a = Pair(full[0]);
-        var b = Pair(full[1]);
-        return [a[0], state.HalfPair(1).baiting, b[1], state.HalfPair(0).marked,
-            a[1], state.HalfPair(1).marked, b[0], state.HalfPair(0).baiting];
+        var full = LineupPairs.Where(i => i != state.FirstMissing / 2 && i != state.SecondMissing / 2).ToArray();
+        var leftPair = Pair(full[0]);
+        var rightPair = Pair(full[1]);
+        var leftPairWithUnmarked = state.HalfPair(0);
+        var rightPairWithUnmarked = state.HalfPair(1);
+        var firstColumn = Array.IndexOf(LineupPairs, state.FirstMissing / 2);
+        var secondColumn = Array.IndexOf(LineupPairs, state.SecondMissing / 2);
+        if (firstColumn > secondColumn)
+            (leftPairWithUnmarked, rightPairWithUnmarked) = (rightPairWithUnmarked, leftPairWithUnmarked);
+
+        return [leftPair[0], rightPairWithUnmarked.baiting, rightPair[1], leftPairWithUnmarked.marked,
+            leftPair[1], rightPairWithUnmarked.marked, rightPair[0], leftPairWithUnmarked.baiting];
     }
 
     protected override RoleList BuildMarkingsOrder(SimParty party)
